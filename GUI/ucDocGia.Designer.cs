@@ -103,7 +103,7 @@ namespace QuanLyThuVien.GUI
             // 
             cboLocGioiTinh.DropDownStyle = ComboBoxStyle.DropDownList;
             cboLocGioiTinh.FlatStyle = FlatStyle.Flat;
-            cboLocGioiTinh.Items.AddRange(new object[] { "Mọi giới tính", "Nam", "Nữ", "Khác" });
+            cboLocGioiTinh.Items.AddRange(new object[] { "Mọi trạng thái", "Đang hoạt động", "Tạm khóa" });
             cboLocGioiTinh.Location = new Point(268, 8);
             cboLocGioiTinh.Name = "cboLocGioiTinh";
             cboLocGioiTinh.Size = new Size(146, 27);
@@ -289,7 +289,7 @@ namespace QuanLyThuVien.GUI
             // 
             cboGioiTinh.DropDownStyle = ComboBoxStyle.DropDownList;
             cboGioiTinh.FlatStyle = FlatStyle.Flat;
-            cboGioiTinh.Items.AddRange(new object[] { "Nam", "Nữ", "Khác" });
+            cboGioiTinh.Items.AddRange(new object[] { "Đang hoạt động", "Tạm khóa" });
             cboGioiTinh.Location = new Point(176, 37);
             cboGioiTinh.Name = "cboGioiTinh";
             cboGioiTinh.Size = new Size(114, 27);
@@ -304,7 +304,7 @@ namespace QuanLyThuVien.GUI
             lblGioiTinh.Name = "lblGioiTinh";
             lblGioiTinh.Size = new Size(60, 17);
             lblGioiTinh.TabIndex = 2;
-            lblGioiTinh.Text = "Giới tính";
+            lblGioiTinh.Text = "Trạng thái";
             // 
             // txtMaDocGia
             // 
@@ -365,9 +365,9 @@ namespace QuanLyThuVien.GUI
             // 
             // colGioiTinh
             // 
-            colGioiTinh.DataPropertyName = "Gender";
-            colGioiTinh.FillWeight = 65F;
-            colGioiTinh.HeaderText = "Giới tính";
+            colGioiTinh.DataPropertyName = "ReaderStatus";
+            colGioiTinh.FillWeight = 105F;
+            colGioiTinh.HeaderText = "Trạng thái";
             colGioiTinh.Name = "colGioiTinh";
             colGioiTinh.ReadOnly = true;
             // 
@@ -381,9 +381,10 @@ namespace QuanLyThuVien.GUI
             // 
             // colEmail
             // 
-            colEmail.DataPropertyName = "Email";
-            colEmail.FillWeight = 130F;
-            colEmail.HeaderText = "Email";
+            colEmail.DataPropertyName = "CardExpiryDate";
+            colEmail.DefaultCellStyle.Format = "dd/MM/yyyy";
+            colEmail.FillWeight = 95F;
+            colEmail.HeaderText = "Hạn thẻ";
             colEmail.Name = "colEmail";
             colEmail.ReadOnly = true;
             // 

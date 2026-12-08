@@ -38,7 +38,7 @@ public partial class ucTimKiem : UserControl
                 .OrderBy(b => b.Title)
                 .Select(b => new
                 {
-                    b.BookID,
+                    b.BookCode,
                     b.Title,
                     b.Author,
                     CategoryName = b.Category != null ? b.Category.CategoryName : "",

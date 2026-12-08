@@ -17,9 +17,13 @@ public class BorrowDetail
 
     public int ReturnedQuantity { get; set; }
 
+    public DateTime? ReturnDate { get; set; }
+
     [ForeignKey(nameof(BorrowID))]
     public BorrowRecord? BorrowRecord { get; set; }
 
     [ForeignKey(nameof(BookID))]
     public Book? Book { get; set; }
+
+    public ICollection<Fine> Fines { get; set; } = new List<Fine>();
 }

@@ -380,7 +380,7 @@ namespace QuanLyThuVien.GUI
             // 
             // colMaPhieu
             // 
-            colMaPhieu.DataPropertyName = "BorrowID";
+            colMaPhieu.DataPropertyName = "BorrowCode";
             colMaPhieu.FillWeight = 58F;
             colMaPhieu.HeaderText = "Phiếu";
             colMaPhieu.Name = "colMaPhieu";

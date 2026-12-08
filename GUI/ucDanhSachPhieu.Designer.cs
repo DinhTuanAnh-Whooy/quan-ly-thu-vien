@@ -168,12 +168,13 @@ namespace QuanLyThuVien.GUI
             colCtDaTra.Name = "colCtDaTra";
             colCtDaTra.ReadOnly = true;
             // 
-            // colCtConLai
+            // colCtConLai -> Ngày trả (ReturnDate)
             // 
-            colCtConLai.DataPropertyName = "ConLai";
-            colCtConLai.DefaultCellStyle = kieuSo;
-            colCtConLai.FillWeight = 90F;
-            colCtConLai.HeaderText = "Chưa trả";
+            colCtConLai.DataPropertyName = "ReturnDate";
+            kieuNgayMuon.NullValue = "—";
+            colCtConLai.DefaultCellStyle = kieuNgayMuon;
+            colCtConLai.FillWeight = 95F;
+            colCtConLai.HeaderText = "Ngày trả";
             colCtConLai.Name = "colCtConLai";
             colCtConLai.ReadOnly = true;
             // 
@@ -211,7 +212,7 @@ namespace QuanLyThuVien.GUI
             // 
             // colMaPhieu
             // 
-            colMaPhieu.DataPropertyName = "BorrowID";
+            colMaPhieu.DataPropertyName = "BorrowCode";
             colMaPhieu.FillWeight = 60F;
             colMaPhieu.HeaderText = "Phiếu";
             colMaPhieu.Name = "colMaPhieu";

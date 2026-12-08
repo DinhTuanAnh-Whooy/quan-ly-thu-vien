@@ -39,10 +39,10 @@ public partial class ucSach : UserControl
 
             var dsSach = db.Books
                 .Include(b => b.Category)
-                .OrderBy(b => b.BookID)
+                .OrderBy(b => b.BookCode)
                 .Select(b => new
                 {
-                    b.BookID,
+                    b.BookCode,
                     b.Title,
                     b.Author,
                     CategoryName = b.Category != null ? b.Category.CategoryName : "",

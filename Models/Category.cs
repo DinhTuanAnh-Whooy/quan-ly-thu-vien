@@ -9,6 +9,9 @@ public class Category
     [Key]
     public int CategoryID { get; set; }
 
+    [Required, MaxLength(20)]
+    public string CategoryCode { get; set; } = string.Empty;
+
     [Required, MaxLength(100)]
     public string CategoryName { get; set; } = string.Empty;
 

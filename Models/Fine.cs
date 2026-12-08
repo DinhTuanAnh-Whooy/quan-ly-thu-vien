@@ -9,7 +9,7 @@ public class Fine
     [Key]
     public int FineID { get; set; }
 
-    public int BorrowID { get; set; }
+    public int BorrowDetailID { get; set; }
 
     [Column(TypeName = "decimal(12,2)")]
     public decimal Amount { get; set; }
@@ -21,6 +21,6 @@ public class Fine
 
     public bool IsPaid { get; set; }
 
-    [ForeignKey(nameof(BorrowID))]
-    public BorrowRecord? BorrowRecord { get; set; }
+    [ForeignKey(nameof(BorrowDetailID))]
+    public BorrowDetail? BorrowDetail { get; set; }
 }

@@ -9,6 +9,9 @@ public class BorrowRecord
     [Key]
     public int BorrowID { get; set; }
 
+    [Required, MaxLength(20)]
+    public string BorrowCode { get; set; } = string.Empty;
+
     public int ReaderID { get; set; }
 
     public int UserID { get; set; }
@@ -27,6 +30,4 @@ public class BorrowRecord
     public User? User { get; set; }
 
     public ICollection<BorrowDetail> BorrowDetails { get; set; } = new List<BorrowDetail>();
-
-    public ICollection<Fine> Fines { get; set; } = new List<Fine>();
 }

@@ -44,7 +44,15 @@ public class ThuVienDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Category>()
+            .HasIndex(c => c.CategoryCode)
+            .IsUnique();
+
+        modelBuilder.Entity<Category>()
             .HasIndex(c => c.CategoryName)
+            .IsUnique();
+
+        modelBuilder.Entity<Book>()
+            .HasIndex(b => b.BookCode)
             .IsUnique();
 
         modelBuilder.Entity<Reader>()
@@ -53,6 +61,10 @@ public class ThuVienDbContext : DbContext
 
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Username)
+            .IsUnique();
+
+        modelBuilder.Entity<BorrowRecord>()
+            .HasIndex(r => r.BorrowCode)
             .IsUnique();
 
         modelBuilder.Entity<BorrowDetail>()
@@ -90,9 +102,9 @@ public class ThuVienDbContext : DbContext
             .OnDelete(DeleteBehavior.NoAction);
 
         modelBuilder.Entity<Fine>()
-            .HasOne(f => f.BorrowRecord)
-            .WithMany(r => r.Fines)
-            .HasForeignKey(f => f.BorrowID)
+            .HasOne(f => f.BorrowDetail)
+            .WithMany(d => d.Fines)
+            .HasForeignKey(f => f.BorrowDetailID)
             .OnDelete(DeleteBehavior.NoAction);
     }
 }

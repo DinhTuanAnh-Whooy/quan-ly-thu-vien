@@ -18,9 +18,6 @@ public class User
     [Required, MaxLength(150)]
     public string FullName { get; set; } = string.Empty;
 
-    [Required, MaxLength(30)]
-    public string Role { get; set; } = "NhanVien";
-
     public bool IsActive { get; set; } = true;
 
     public ICollection<BorrowRecord> BorrowRecords { get; set; } = new List<BorrowRecord>();

@@ -42,7 +42,7 @@ public partial class ucDanhSachPhieu : UserControl
                 db.SaveChanges();
             }
 
-            // 2. Truy vấn LINQ kết hợp lọc theo từ khóa và trạng thái
+            // 2. Truy vấn LINQ lọc theo mã phiếu (PM...), tên độc giả, mã thẻ và trạng thái
             string tuKhoa = txtTuKhoa.Text.Trim().ToLower();
             string trangThai = cboTrangThai.SelectedItem?.ToString() ?? "Mọi trạng thái";
 
@@ -56,9 +56,8 @@ public partial class ucDanhSachPhieu : UserControl
 
             if (!string.IsNullOrEmpty(tuKhoa))
             {
-                bool laSo = int.TryParse(tuKhoa, out int maPhieu);
                 query = query.Where(p =>
-                    (laSo && p.BorrowID == maPhieu) ||
+                    p.BorrowCode.ToLower().Contains(tuKhoa) ||
                     (p.Reader != null && p.Reader.FullName.ToLower().Contains(tuKhoa)) ||
                     (p.Reader != null && p.Reader.ReaderCode.ToLower().Contains(tuKhoa)));
             }
@@ -67,7 +66,7 @@ public partial class ucDanhSachPhieu : UserControl
                 .OrderByDescending(p => p.BorrowID)
                 .Select(p => new
                 {
-                    p.BorrowID,
+                    p.BorrowCode,
                     ReaderName = p.Reader != null ? p.Reader.FullName : "",
                     StaffName = p.User != null ? p.User.FullName : "",
                     p.BorrowDate,
@@ -90,11 +89,12 @@ public partial class ucDanhSachPhieu : UserControl
     }
 
     /// <summary>
-    /// Hiển thị danh sách sách chi tiết và tổng tiền phạt của phiếu đang chọn.
+    /// Hiển thị danh sách sách chi tiết, ngày trả và tiền phạt của từng đầu sách trong phiếu đang chọn.
     /// </summary>
     private void HienChiTietPhieuDangChon()
     {
-        if (dgvPhieuMuon.CurrentRow?.Cells[colMaPhieu.Name].Value is not int borrowId)
+        string? borrowCode = dgvPhieuMuon.CurrentRow?.Cells[colMaPhieu.Name].Value?.ToString();
+        if (string.IsNullOrEmpty(borrowCode))
         {
             dgvChiTiet.DataSource = null;
             lblChiTiet.Text = "Chi tiết phiếu";
@@ -105,33 +105,32 @@ public partial class ucDanhSachPhieu : UserControl
         {
             using var db = DBConnect.CreateContext();
 
-            decimal tongPhatPhieu = db.Fines
-                .Where(f => f.BorrowID == borrowId)
-                .Sum(f => (decimal?)f.Amount) ?? 0m;
-
             var dsChiTiet = db.BorrowDetails
+                .Include(d => d.BorrowRecord)
                 .Include(d => d.Book)
-                .Where(d => d.BorrowID == borrowId)
+                .Include(d => d.Fines)
+                .Where(d => d.BorrowRecord != null && d.BorrowRecord.BorrowCode == borrowCode)
                 .Select(d => new
                 {
                     Title = d.Book != null ? d.Book.Title : "",
                     d.Quantity,
                     d.ReturnedQuantity,
-                    ConLai = d.Quantity - d.ReturnedQuantity,
-                    PhiPhat = tongPhatPhieu
+                    d.ReturnDate,
+                    PhiPhat = d.Fines.Sum(f => (decimal?)f.Amount) ?? 0m
                 })
                 .ToList();
 
-            lblChiTiet.Text = tongPhatPhieu > 0
-                ? $"Chi tiết phiếu #{borrowId} · Tổng phạt: {tongPhatPhieu:#,##0} đ"
-                : $"Chi tiết phiếu #{borrowId}";
+            decimal tongPhat = dsChiTiet.Sum(x => x.PhiPhat);
+            lblChiTiet.Text = tongPhat > 0
+                ? $"Chi tiết phiếu {borrowCode} · Tổng phạt: {tongPhat:#,##0} đ"
+                : $"Chi tiết phiếu {borrowCode}";
 
             dgvChiTiet.AutoGenerateColumns = false;
             dgvChiTiet.DataSource = dsChiTiet;
         }
         catch
         {
-            // Bỏ qua lỗi phụ khi người dùng đang đổi dòng nhanh
+            // Bỏ qua lỗi phụ khi người dùng đang chuyển dòng nhanh
         }
     }
 

@@ -22,14 +22,14 @@ public partial class ucDocGia : UserControl
             using var db = DBConnect.CreateContext();
 
             var dsDocGia = db.Readers
-                .OrderBy(r => r.ReaderID)
+                .OrderBy(r => r.ReaderCode)
                 .Select(r => new
                 {
                     r.ReaderCode,
                     r.FullName,
-                    r.Gender,
+                    r.ReaderStatus,
                     r.Phone,
-                    r.Email,
+                    r.CardExpiryDate,
                     DangMuon = r.BorrowRecords
                         .Where(p => p.Status == "Đang mượn" || p.Status == "Quá hạn")
                         .SelectMany(p => p.BorrowDetails)

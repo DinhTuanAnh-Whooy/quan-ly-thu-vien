@@ -15,9 +15,6 @@ public class Reader
     [Required, MaxLength(150)]
     public string FullName { get; set; } = string.Empty;
 
-    [MaxLength(10)]
-    public string? Gender { get; set; }
-
     public DateTime? DateOfBirth { get; set; }
 
     [MaxLength(15)]
@@ -29,7 +26,12 @@ public class Reader
     [MaxLength(300)]
     public string? Address { get; set; }
 
-    public DateTime? CreatedDate { get; set; }
+    public DateTime? CardExpiryDate { get; set; }
+
+    [Required, MaxLength(30)]
+    public string ReaderStatus { get; set; } = "Đang hoạt động";
+
+    public DateTime CreatedDate { get; set; } = DateTime.Today;
 
     public ICollection<BorrowRecord> BorrowRecords { get; set; } = new List<BorrowRecord>();
 }

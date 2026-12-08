@@ -9,6 +9,9 @@ public class Book
     [Key]
     public int BookID { get; set; }
 
+    [Required, MaxLength(20)]
+    public string BookCode { get; set; } = string.Empty;
+
     [Required, MaxLength(200)]
     public string Title { get; set; } = string.Empty;
 

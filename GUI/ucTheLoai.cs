@@ -20,10 +20,10 @@ public partial class ucTheLoai : UserControl
             using var db = DBConnect.CreateContext();
 
             var dsTheLoai = db.Categories
-                .OrderBy(c => c.CategoryID)
+                .OrderBy(c => c.CategoryCode)
                 .Select(c => new
                 {
-                    c.CategoryID,
+                    c.CategoryCode,
                     c.CategoryName,
                     c.Description,
                     SoDauSach = c.Books.Count()

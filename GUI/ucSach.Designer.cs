@@ -379,7 +379,7 @@ namespace QuanLyThuVien.GUI
             // 
             // colMaSach
             // 
-            colMaSach.DataPropertyName = "BookID";
+            colMaSach.DataPropertyName = "BookCode";
             colMaSach.FillWeight = 52F;
             colMaSach.HeaderText = "Mã";
             colMaSach.Name = "colMaSach";

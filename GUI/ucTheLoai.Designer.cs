@@ -211,7 +211,7 @@ namespace QuanLyThuVien.GUI
             // 
             // colMaTheLoai
             // 
-            colMaTheLoai.DataPropertyName = "CategoryID";
+            colMaTheLoai.DataPropertyName = "CategoryCode";
             colMaTheLoai.FillWeight = 55F;
             colMaTheLoai.HeaderText = "Mã";
             colMaTheLoai.Name = "colMaTheLoai";
