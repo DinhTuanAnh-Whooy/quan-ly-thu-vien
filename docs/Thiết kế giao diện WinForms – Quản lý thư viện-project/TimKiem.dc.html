@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>TimKiem.dc.html</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font:13px 'Segoe UI',system-ui,sans-serif;color:#1D2B29}
+.w{display:flex;width:1100px;height:680px;background:#F5F7F6;border:1px solid #9FB0AC;box-sizing:border-box}
+.nv{width:196px;background:#20443F;display:flex;flex-direction:column;padding:18px 0}
+.nv h2{margin:0 18px 20px;font:700 18px Georgia,serif;color:#fff}
+.nv button{all:unset;padding:10px 18px;color:#D3E4E0;font-size:13px}
+.nv .on{background:#F5F7F6;color:#20443F;font-weight:600}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px 24px 0}
+h1{margin:0;font:700 22px Georgia,serif}
+.r{display:flex;gap:10px;align-items:center}
+.f{display:flex;gap:16px;flex:1;min-height:0}
+.f>div:first-child{flex:1}
+input,select{height:30px;box-sizing:border-box;border:1px solid #C3CECB;padding:0 8px;font:inherit;background:#fff}
+button.p,button.s,button.d{height:32px;padding:0 16px;font:inherit;border:1px solid #2C6B62;background:#2C6B62;color:#fff}
+button.s{background:#fff;color:#1F5750}
+button.d{background:#fff;color:#A3201A;border-color:#B3261E}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#20443F;color:#fff;text-align:left;font-weight:600;padding:8px 10px}
+td{padding:7px 10px;border-bottom:1px solid #E3E8E6}
+tr.on td{background:#DDECE8}
+.g{background:#fff;border:1px solid #D5DCDA;padding:14px;box-sizing:border-box}
+.g input,.g select{width:100%;margin-bottom:10px}
+label{display:block;font-size:12px;color:#4A5C58;margin-bottom:3px}
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+.late{color:#A3201A;font-weight:600}
+.st{margin-top:auto;border-top:1px solid #D5DCDA;padding:6px 0;font-size:12px;color:#4A5C58}
+</style>
+</helmet>
+<div class="w"><nav class="nv"><h2>Thư viện</h2><button>Sách</button>
+<button>Thể loại</button>
+<button>Độc giả</button>
+<button>Mượn / trả</button>
+<button class="on">Tìm kiếm</button>
+<button>Thống kê</button></nav>
+<main class="mn">
+<h1>Tìm kiếm sách</h1>
+<div class="g r" style="align-items:flex-end;flex-wrap:wrap"><div><label>Tên sách</label><input style="width:180px" value="nhà"></div><div><label>Tác giả</label><input style="width:150px"></div><div><label>Thể loại</label><select style="width:140px"><option>Tất cả</option></select></div><div><label>Năm XB từ</label><input style="width:70px" value="2018"></div><div><label>đến</label><input style="width:70px" value="2022"></div><div><label>Sắp xếp</label><select style="width:150px"><option>Tên A → Z</option></select></div><button class="p">Tìm</button><button class="s">Đặt lại</button></div>
+<div><table><tr><th>Mã sách</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>Năm XB</th><th>Còn / Tổng</th></tr>
+<tr><td>S002</td><td>Nhà giả kim</td><td>Paulo Coelho</td><td>Văn học</td><td>2020</td><td>2 / 6</td></tr>
+<tr><td>S009</td><td>Nhà lãnh đạo không chức danh</td><td>Robin Sharma</td><td>Kỹ năng</td><td>2019</td><td>1 / 2</td></tr></table></div>
+<div class="st">Tìm thấy 2 sách</div>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":680}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

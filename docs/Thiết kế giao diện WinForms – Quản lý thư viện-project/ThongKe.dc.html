@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ThongKe.dc.html</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font:13px 'Segoe UI',system-ui,sans-serif;color:#1D2B29}
+.w{display:flex;width:1100px;height:680px;background:#F5F7F6;border:1px solid #9FB0AC;box-sizing:border-box}
+.nv{width:196px;background:#20443F;display:flex;flex-direction:column;padding:18px 0}
+.nv h2{margin:0 18px 20px;font:700 18px Georgia,serif;color:#fff}
+.nv button{all:unset;padding:10px 18px;color:#D3E4E0;font-size:13px}
+.nv .on{background:#F5F7F6;color:#20443F;font-weight:600}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px 24px 0}
+h1{margin:0;font:700 22px Georgia,serif}
+.r{display:flex;gap:10px;align-items:center}
+.f{display:flex;gap:16px;flex:1;min-height:0}
+.f>div:first-child{flex:1}
+input,select{height:30px;box-sizing:border-box;border:1px solid #C3CECB;padding:0 8px;font:inherit;background:#fff}
+button.p,button.s,button.d{height:32px;padding:0 16px;font:inherit;border:1px solid #2C6B62;background:#2C6B62;color:#fff}
+button.s{background:#fff;color:#1F5750}
+button.d{background:#fff;color:#A3201A;border-color:#B3261E}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#20443F;color:#fff;text-align:left;font-weight:600;padding:8px 10px}
+td{padding:7px 10px;border-bottom:1px solid #E3E8E6}
+tr.on td{background:#DDECE8}
+.g{background:#fff;border:1px solid #D5DCDA;padding:14px;box-sizing:border-box}
+.g input,.g select{width:100%;margin-bottom:10px}
+label{display:block;font-size:12px;color:#4A5C58;margin-bottom:3px}
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+.late{color:#A3201A;font-weight:600}
+.st{margin-top:auto;border-top:1px solid #D5DCDA;padding:6px 0;font-size:12px;color:#4A5C58}
+</style>
+</helmet>
+<div class="w"><nav class="nv"><h2>Thư viện</h2><button>Sách</button>
+<button>Thể loại</button>
+<button>Độc giả</button>
+<button>Mượn / trả</button>
+<button>Tìm kiếm</button>
+<button class="on">Thống kê</button></nav>
+<main class="mn">
+<h1>Thống kê</h1>
+<div class="r"><label style="margin:0">Từ ngày</label><input value="01/11/2026" style="width:110px"><label style="margin:0">Đến ngày</label><input value="30/11/2026" style="width:110px"><select style="width:190px"><option>Sách được mượn nhiều nhất</option></select><button class="p">Thống kê</button></div>
+<div class="f"><div><table><tr><th>Hạng</th><th>Tên sách</th><th>Lượt mượn</th></tr>
+<tr><td>1</td><td>Nhà giả kim</td><td>18</td></tr><tr><td>2</td><td>Đắc nhân tâm</td><td>15</td></tr><tr><td>3</td><td>Dế Mèn phiêu lưu ký</td><td>11</td></tr><tr><td>4</td><td>Clean Code</td><td>9</td></tr><tr><td>5</td><td>Lão Hạc</td><td>6</td></tr></table></div>
+<div class="g" style="width:400px;align-self:flex-start;display:flex;flex-direction:column;gap:12px"><b>Lượt mượn theo sách, tháng 11/2026</b>
+<div class="r"><span style="width:130px">Nhà giả kim</span><div style="height:20px;width:216px;background:#2C6B62"></div><b>18</b></div><div class="r"><span style="width:130px">Đắc nhân tâm</span><div style="height:20px;width:180px;background:#2C6B62"></div><b>15</b></div><div class="r"><span style="width:130px">Dế Mèn phiêu lưu ký</span><div style="height:20px;width:132px;background:#2C6B62"></div><b>11</b></div><div class="r"><span style="width:130px">Clean Code</span><div style="height:20px;width:108px;background:#2C6B62"></div><b>9</b></div><div class="r"><span style="width:130px">Lão Hạc</span><div style="height:20px;width:72px;background:#2C6B62"></div><b>6</b></div></div></div>
+<div class="st">Tổng 59 lượt mượn · tổng phí phạt thu được 176.000 đ</div>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":680}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

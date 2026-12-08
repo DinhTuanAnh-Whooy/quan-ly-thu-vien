@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>DocGia.dc.html</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font:13px 'Segoe UI',system-ui,sans-serif;color:#1D2B29}
+.w{display:flex;width:1100px;height:680px;background:#F5F7F6;border:1px solid #9FB0AC;box-sizing:border-box}
+.nv{width:196px;background:#20443F;display:flex;flex-direction:column;padding:18px 0}
+.nv h2{margin:0 18px 20px;font:700 18px Georgia,serif;color:#fff}
+.nv button{all:unset;padding:10px 18px;color:#D3E4E0;font-size:13px}
+.nv .on{background:#F5F7F6;color:#20443F;font-weight:600}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px 24px 0}
+h1{margin:0;font:700 22px Georgia,serif}
+.r{display:flex;gap:10px;align-items:center}
+.f{display:flex;gap:16px;flex:1;min-height:0}
+.f>div:first-child{flex:1}
+input,select{height:30px;box-sizing:border-box;border:1px solid #C3CECB;padding:0 8px;font:inherit;background:#fff}
+button.p,button.s,button.d{height:32px;padding:0 16px;font:inherit;border:1px solid #2C6B62;background:#2C6B62;color:#fff}
+button.s{background:#fff;color:#1F5750}
+button.d{background:#fff;color:#A3201A;border-color:#B3261E}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#20443F;color:#fff;text-align:left;font-weight:600;padding:8px 10px}
+td{padding:7px 10px;border-bottom:1px solid #E3E8E6}
+tr.on td{background:#DDECE8}
+.g{background:#fff;border:1px solid #D5DCDA;padding:14px;box-sizing:border-box}
+.g input,.g select{width:100%;margin-bottom:10px}
+label{display:block;font-size:12px;color:#4A5C58;margin-bottom:3px}
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+.late{color:#A3201A;font-weight:600}
+.st{margin-top:auto;border-top:1px solid #D5DCDA;padding:6px 0;font-size:12px;color:#4A5C58}
+</style>
+</helmet>
+<div class="w"><nav class="nv"><h2>Thư viện</h2><button>Sách</button>
+<button>Thể loại</button>
+<button class="on">Độc giả</button>
+<button>Mượn / trả</button>
+<button>Tìm kiếm</button>
+<button>Thống kê</button></nav>
+<main class="mn">
+<h1>Quản lý độc giả</h1>
+<div class="r"><input style="width:260px" placeholder="Họ tên hoặc mã độc giả" aria-label="Từ khóa"><button class="s">Tìm</button></div>
+<div class="f"><div><table><tr><th>Mã ĐG</th><th>Họ tên</th><th>Ngày sinh</th><th>Điện thoại</th><th>Hạn thẻ</th></tr>
+<tr><td>DG001</td><td>Trần Quốc Bảo</td><td>12/03/2003</td><td>0912 345 678</td><td>31/12/2026</td></tr>
+<tr class="on"><td>DG002</td><td>Lê Thu Hà</td><td>25/07/2004</td><td>0987 112 233</td><td>30/06/2027</td></tr>
+<tr><td>DG003</td><td>Phạm Gia Huy</td><td>02/11/2002</td><td>0903 556 677</td><td>15/01/2027</td></tr>
+<tr><td>DG004</td><td>Đỗ Ngọc Lan</td><td>19/09/2005</td><td>0935 778 899</td><td class="late">20/11/2026</td></tr></table></div>
+<div class="g" style="width:290px;align-self:flex-start"><label>Mã độc giả</label><input value="DG002"><label>Họ tên</label><input value="Lê Thu Hà"><label>Ngày sinh</label><input value="25/07/2004"><label>Số điện thoại</label><input value="0987 112 233"><label>Email</label><input value="ha.le@example.com"><label>Hạn thẻ</label><input value="30/06/2027"><div class="bt"><button class="p">Thêm</button><button class="s">Sửa</button><button class="d">Xóa</button><button class="s">Làm mới</button></div></div></div>
+<div class="st">Đang chọn: Lê Thu Hà · 1 sách đang mượn</div>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":680}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
