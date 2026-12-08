@@ -28,13 +28,14 @@ namespace QuanLyThuVien.GUI
         /// </summary>
         private void InitializeComponent()
         {
+            DataGridViewCellStyle kieuNgay = new DataGridViewCellStyle();
             DataGridViewCellStyle kieuSo = new DataGridViewCellStyle();
             DataGridViewCellStyle kieuNgayTre = new DataGridViewCellStyle();
             lblTieuDe = new Label();
             pnlCongCu = new Panel();
             lblThongTinPhieu = new Label();
             btnTimPhieu = new ThanhPhan.NutBam();
-            txtMaPhieu = new TextBox();
+            txtTuKhoa = new TextBox();
             pnlPhai = new Panel();
             khungTraSach = new ThanhPhan.KhungTrang();
             btnLamMoi = new ThanhPhan.NutBam();
@@ -49,6 +50,7 @@ namespace QuanLyThuVien.GUI
             dtpNgayTra = new DateTimePicker();
             lblNgayTra = new Label();
             lblTrangThai = new Label();
+            pnlTrai = new Panel();
             dgvSachTra = new ThanhPhan.BangDuLieu();
             colChonTra = new DataGridViewCheckBoxColumn();
             colTenSach = new DataGridViewTextBoxColumn();
@@ -56,10 +58,20 @@ namespace QuanLyThuVien.GUI
             colDaTra = new DataGridViewTextBoxColumn();
             colSoLuongTra = new DataGridViewTextBoxColumn();
             colNgayTre = new DataGridViewTextBoxColumn();
+            lblSachTrongPhieu = new Label();
+            dgvPhieuChuaTra = new ThanhPhan.BangDuLieu();
+            colMaPhieu = new DataGridViewTextBoxColumn();
+            colDocGia = new DataGridViewTextBoxColumn();
+            colNgayMuon = new DataGridViewTextBoxColumn();
+            colHanTra = new DataGridViewTextBoxColumn();
+            colTrangThaiPhieu = new DataGridViewTextBoxColumn();
+            lblPhieuChuaTra = new Label();
             pnlCongCu.SuspendLayout();
             pnlPhai.SuspendLayout();
             khungTraSach.SuspendLayout();
+            pnlTrai.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvSachTra).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dgvPhieuChuaTra).BeginInit();
             SuspendLayout();
             // 
             // lblTieuDe
@@ -77,7 +89,7 @@ namespace QuanLyThuVien.GUI
             // 
             pnlCongCu.Controls.Add(lblThongTinPhieu);
             pnlCongCu.Controls.Add(btnTimPhieu);
-            pnlCongCu.Controls.Add(txtMaPhieu);
+            pnlCongCu.Controls.Add(txtTuKhoa);
             pnlCongCu.Dock = DockStyle.Top;
             pnlCongCu.Location = new Point(24, 66);
             pnlCongCu.Name = "pnlCongCu";
@@ -88,7 +100,7 @@ namespace QuanLyThuVien.GUI
             // 
             lblThongTinPhieu.AutoSize = true;
             lblThongTinPhieu.ForeColor = Color.FromArgb(66, 82, 71);
-            lblThongTinPhieu.Location = new Point(352, 12);
+            lblThongTinPhieu.Location = new Point(386, 12);
             lblThongTinPhieu.Name = "lblThongTinPhieu";
             lblThongTinPhieu.Size = new Size(118, 19);
             lblThongTinPhieu.TabIndex = 2;
@@ -97,20 +109,20 @@ namespace QuanLyThuVien.GUI
             // btnTimPhieu
             // 
             btnTimPhieu.Kieu = ThanhPhan.KieuNut.Phu;
-            btnTimPhieu.Location = new Point(234, 5);
+            btnTimPhieu.Location = new Point(278, 5);
             btnTimPhieu.Name = "btnTimPhieu";
-            btnTimPhieu.Size = new Size(104, 34);
+            btnTimPhieu.Size = new Size(96, 34);
             btnTimPhieu.TabIndex = 1;
             btnTimPhieu.Text = "Tìm phiếu";
             // 
-            // txtMaPhieu
+            // txtTuKhoa
             // 
-            txtMaPhieu.BorderStyle = BorderStyle.FixedSingle;
-            txtMaPhieu.Location = new Point(0, 8);
-            txtMaPhieu.Name = "txtMaPhieu";
-            txtMaPhieu.PlaceholderText = "Nhập mã phiếu (VD: 1)";
-            txtMaPhieu.Size = new Size(224, 26);
-            txtMaPhieu.TabIndex = 0;
+            txtTuKhoa.BorderStyle = BorderStyle.FixedSingle;
+            txtTuKhoa.Location = new Point(0, 8);
+            txtTuKhoa.Name = "txtTuKhoa";
+            txtTuKhoa.PlaceholderText = "Mã phiếu, tên độc giả hoặc mã thẻ";
+            txtTuKhoa.Size = new Size(268, 26);
+            txtTuKhoa.TabIndex = 0;
             // 
             // pnlPhai
             // 
@@ -269,15 +281,27 @@ namespace QuanLyThuVien.GUI
             lblTrangThai.Text = "Đã chọn 0 / 0 cuốn";
             lblTrangThai.TextAlign = ContentAlignment.MiddleLeft;
             // 
+            // pnlTrai
+            // 
+            pnlTrai.Controls.Add(dgvSachTra);
+            pnlTrai.Controls.Add(lblSachTrongPhieu);
+            pnlTrai.Controls.Add(dgvPhieuChuaTra);
+            pnlTrai.Controls.Add(lblPhieuChuaTra);
+            pnlTrai.Dock = DockStyle.Fill;
+            pnlTrai.Location = new Point(24, 114);
+            pnlTrai.Name = "pnlTrai";
+            pnlTrai.Size = new Size(596, 574);
+            pnlTrai.TabIndex = 2;
+            // 
             // dgvSachTra
             // 
             dgvSachTra.Columns.AddRange(new DataGridViewColumn[] { colChonTra, colTenSach, colSoLuongMuon, colDaTra, colSoLuongTra, colNgayTre });
             dgvSachTra.Dock = DockStyle.Fill;
-            dgvSachTra.Location = new Point(24, 114);
+            dgvSachTra.Location = new Point(0, 290);
             dgvSachTra.Name = "dgvSachTra";
             dgvSachTra.ReadOnly = false;
-            dgvSachTra.Size = new Size(596, 574);
-            dgvSachTra.TabIndex = 2;
+            dgvSachTra.Size = new Size(596, 284);
+            dgvSachTra.TabIndex = 3;
             // 
             // colChonTra
             // 
@@ -333,12 +357,88 @@ namespace QuanLyThuVien.GUI
             colNgayTre.Name = "colNgayTre";
             colNgayTre.ReadOnly = true;
             // 
+            // lblSachTrongPhieu
+            // 
+            lblSachTrongPhieu.Dock = DockStyle.Top;
+            lblSachTrongPhieu.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblSachTrongPhieu.Location = new Point(0, 250);
+            lblSachTrongPhieu.Name = "lblSachTrongPhieu";
+            lblSachTrongPhieu.Padding = new Padding(0, 0, 0, 6);
+            lblSachTrongPhieu.Size = new Size(596, 40);
+            lblSachTrongPhieu.TabIndex = 2;
+            lblSachTrongPhieu.Text = "Chi tiết sách chưa trả";
+            lblSachTrongPhieu.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // dgvPhieuChuaTra
+            // 
+            dgvPhieuChuaTra.Columns.AddRange(new DataGridViewColumn[] { colMaPhieu, colDocGia, colNgayMuon, colHanTra, colTrangThaiPhieu });
+            dgvPhieuChuaTra.Dock = DockStyle.Top;
+            dgvPhieuChuaTra.Location = new Point(0, 30);
+            dgvPhieuChuaTra.Name = "dgvPhieuChuaTra";
+            dgvPhieuChuaTra.Size = new Size(596, 220);
+            dgvPhieuChuaTra.TabIndex = 1;
+            // 
+            // colMaPhieu
+            // 
+            colMaPhieu.DataPropertyName = "BorrowID";
+            colMaPhieu.FillWeight = 58F;
+            colMaPhieu.HeaderText = "Phiếu";
+            colMaPhieu.Name = "colMaPhieu";
+            colMaPhieu.ReadOnly = true;
+            // 
+            // colDocGia
+            // 
+            colDocGia.DataPropertyName = "ReaderName";
+            colDocGia.FillWeight = 160F;
+            colDocGia.HeaderText = "Độc giả";
+            colDocGia.Name = "colDocGia";
+            colDocGia.ReadOnly = true;
+            // 
+            // colNgayMuon
+            // 
+            colNgayMuon.DataPropertyName = "BorrowDate";
+            kieuNgay.Format = "dd/MM/yyyy";
+            colNgayMuon.DefaultCellStyle = kieuNgay;
+            colNgayMuon.FillWeight = 95F;
+            colNgayMuon.HeaderText = "Ngày mượn";
+            colNgayMuon.Name = "colNgayMuon";
+            colNgayMuon.ReadOnly = true;
+            // 
+            // colHanTra
+            // 
+            colHanTra.DataPropertyName = "DueDate";
+            colHanTra.DefaultCellStyle = kieuNgay;
+            colHanTra.FillWeight = 95F;
+            colHanTra.HeaderText = "Hạn trả";
+            colHanTra.Name = "colHanTra";
+            colHanTra.ReadOnly = true;
+            // 
+            // colTrangThaiPhieu
+            // 
+            colTrangThaiPhieu.DataPropertyName = "Status";
+            colTrangThaiPhieu.FillWeight = 95F;
+            colTrangThaiPhieu.HeaderText = "Trạng thái";
+            colTrangThaiPhieu.Name = "colTrangThaiPhieu";
+            colTrangThaiPhieu.ReadOnly = true;
+            // 
+            // lblPhieuChuaTra
+            // 
+            lblPhieuChuaTra.Dock = DockStyle.Top;
+            lblPhieuChuaTra.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblPhieuChuaTra.Location = new Point(0, 0);
+            lblPhieuChuaTra.Name = "lblPhieuChuaTra";
+            lblPhieuChuaTra.Padding = new Padding(0, 0, 0, 6);
+            lblPhieuChuaTra.Size = new Size(596, 30);
+            lblPhieuChuaTra.TabIndex = 0;
+            lblPhieuChuaTra.Text = "Danh sách phiếu chưa trả";
+            lblPhieuChuaTra.TextAlign = ContentAlignment.BottomLeft;
+            // 
             // ucTraSach
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(247, 248, 247);
-            Controls.Add(dgvSachTra);
+            Controls.Add(pnlTrai);
             Controls.Add(pnlPhai);
             Controls.Add(lblTrangThai);
             Controls.Add(pnlCongCu);
@@ -353,7 +453,9 @@ namespace QuanLyThuVien.GUI
             pnlPhai.ResumeLayout(false);
             khungTraSach.ResumeLayout(false);
             khungTraSach.PerformLayout();
+            pnlTrai.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvSachTra).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dgvPhieuChuaTra).EndInit();
             ResumeLayout(false);
         }
 
@@ -361,7 +463,7 @@ namespace QuanLyThuVien.GUI
 
         private Label lblTieuDe;
         private Panel pnlCongCu;
-        private TextBox txtMaPhieu;
+        private TextBox txtTuKhoa;
         private ThanhPhan.NutBam btnTimPhieu;
         private Label lblThongTinPhieu;
         private Panel pnlPhai;
@@ -378,6 +480,15 @@ namespace QuanLyThuVien.GUI
         private ThanhPhan.NutBam btnTraSach;
         private ThanhPhan.NutBam btnLamMoi;
         private Label lblTrangThai;
+        private Panel pnlTrai;
+        private Label lblPhieuChuaTra;
+        private ThanhPhan.BangDuLieu dgvPhieuChuaTra;
+        private DataGridViewTextBoxColumn colMaPhieu;
+        private DataGridViewTextBoxColumn colDocGia;
+        private DataGridViewTextBoxColumn colNgayMuon;
+        private DataGridViewTextBoxColumn colHanTra;
+        private DataGridViewTextBoxColumn colTrangThaiPhieu;
+        private Label lblSachTrongPhieu;
         private ThanhPhan.BangDuLieu dgvSachTra;
         private DataGridViewCheckBoxColumn colChonTra;
         private DataGridViewTextBoxColumn colTenSach;
