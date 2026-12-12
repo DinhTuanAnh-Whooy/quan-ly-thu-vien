@@ -122,24 +122,18 @@ public partial class ucDocGia : UserControl
                 .Select(r => r.ReaderCode)
                 .ToList();
 
-            var cacSoDaDung = new HashSet<int>();
+            int soLonNhat = 0;
             foreach (var ma in tatCaMa)
             {
                 if (ma.StartsWith("DG", StringComparison.OrdinalIgnoreCase) &&
                     int.TryParse(ma.Substring(2), out int so) &&
-                    so > 0)
+                    so > soLonNhat)
                 {
-                    cacSoDaDung.Add(so);
+                    soLonNhat = so;
                 }
             }
 
-            int soTrong = 1;
-            while (cacSoDaDung.Contains(soTrong))
-            {
-                soTrong++;
-            }
-
-            return $"DG{soTrong:D3}";
+            return $"DG{(soLonNhat + 1):D3}";
         }
         catch
         {
