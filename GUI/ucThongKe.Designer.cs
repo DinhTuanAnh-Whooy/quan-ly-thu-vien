@@ -39,8 +39,6 @@ namespace QuanLyThuVien.GUI
             lblDenNgay = new Label();
             dtpTuNgay = new DateTimePicker();
             lblTuNgay = new Label();
-            btnQuyNay = new QuanLyThuVien.GUI.ThanhPhan.NutBam();
-            btnThangNay = new QuanLyThuVien.GUI.ThanhPhan.NutBam();
             lblTrangThai = new Label();
             dgvThongKe = new QuanLyThuVien.GUI.ThanhPhan.BangDuLieu();
             colHang = new DataGridViewTextBoxColumn();
@@ -69,8 +67,6 @@ namespace QuanLyThuVien.GUI
             pnlCongCu.Controls.Add(lblDenNgay);
             pnlCongCu.Controls.Add(dtpTuNgay);
             pnlCongCu.Controls.Add(lblTuNgay);
-            pnlCongCu.Controls.Add(btnQuyNay);
-            pnlCongCu.Controls.Add(btnThangNay);
             pnlCongCu.Dock = DockStyle.Top;
             pnlCongCu.Location = new Point(24, 66);
             pnlCongCu.Name = "pnlCongCu";
@@ -105,9 +101,9 @@ namespace QuanLyThuVien.GUI
             // 
             dtpDenNgay.CustomFormat = "dd/MM/yyyy";
             dtpDenNgay.Format = DateTimePickerFormat.Custom;
-            dtpDenNgay.Location = new Point(468, 9);
+            dtpDenNgay.Location = new Point(419, 9);
             dtpDenNgay.Name = "dtpDenNgay";
-            dtpDenNgay.Size = new Size(114, 31);
+            dtpDenNgay.Size = new Size(141, 31);
             dtpDenNgay.TabIndex = 5;
             // 
             // lblDenNgay
@@ -115,7 +111,7 @@ namespace QuanLyThuVien.GUI
             lblDenNgay.AutoSize = true;
             lblDenNgay.Font = new Font("Segoe UI", 9.75F);
             lblDenNgay.ForeColor = Color.FromArgb(66, 82, 71);
-            lblDenNgay.Location = new Point(390, 13);
+            lblDenNgay.Location = new Point(319, 13);
             lblDenNgay.Name = "lblDenNgay";
             lblDenNgay.Size = new Size(83, 23);
             lblDenNgay.TabIndex = 4;
@@ -125,9 +121,9 @@ namespace QuanLyThuVien.GUI
             // 
             dtpTuNgay.CustomFormat = "dd/MM/yyyy";
             dtpTuNgay.Format = DateTimePickerFormat.Custom;
-            dtpTuNgay.Location = new Point(270, 9);
+            dtpTuNgay.Location = new Point(106, 9);
             dtpTuNgay.Name = "dtpTuNgay";
-            dtpTuNgay.Size = new Size(114, 31);
+            dtpTuNgay.Size = new Size(145, 31);
             dtpTuNgay.TabIndex = 3;
             // 
             // lblTuNgay
@@ -135,45 +131,11 @@ namespace QuanLyThuVien.GUI
             lblTuNgay.AutoSize = true;
             lblTuNgay.Font = new Font("Segoe UI", 9.75F);
             lblTuNgay.ForeColor = Color.FromArgb(66, 82, 71);
-            lblTuNgay.Location = new Point(202, 13);
+            lblTuNgay.Location = new Point(14, 13);
             lblTuNgay.Name = "lblTuNgay";
             lblTuNgay.Size = new Size(71, 23);
             lblTuNgay.TabIndex = 2;
             lblTuNgay.Text = "Từ ngày";
-            // 
-            // btnQuyNay
-            // 
-            btnQuyNay.BackColor = Color.White;
-            btnQuyNay.FlatAppearance.BorderColor = Color.FromArgb(46, 125, 70);
-            btnQuyNay.FlatAppearance.MouseOverBackColor = Color.FromArgb(236, 245, 238);
-            btnQuyNay.FlatStyle = FlatStyle.Flat;
-            btnQuyNay.Font = new Font("Segoe UI", 10.25F);
-            btnQuyNay.ForeColor = Color.FromArgb(36, 102, 56);
-            btnQuyNay.Kieu = ThanhPhan.KieuNut.Phu;
-            btnQuyNay.Location = new Point(108, 6);
-            btnQuyNay.Name = "btnQuyNay";
-            btnQuyNay.Size = new Size(88, 34);
-            btnQuyNay.TabIndex = 1;
-            btnQuyNay.Text = "Quý này";
-            btnQuyNay.UseVisualStyleBackColor = false;
-            btnQuyNay.Click += btnQuyNay_Click;
-            // 
-            // btnThangNay
-            // 
-            btnThangNay.BackColor = Color.White;
-            btnThangNay.FlatAppearance.BorderColor = Color.FromArgb(46, 125, 70);
-            btnThangNay.FlatAppearance.MouseOverBackColor = Color.FromArgb(236, 245, 238);
-            btnThangNay.FlatStyle = FlatStyle.Flat;
-            btnThangNay.Font = new Font("Segoe UI", 10.25F);
-            btnThangNay.ForeColor = Color.FromArgb(36, 102, 56);
-            btnThangNay.Kieu = ThanhPhan.KieuNut.Phu;
-            btnThangNay.Location = new Point(0, 6);
-            btnThangNay.Name = "btnThangNay";
-            btnThangNay.Size = new Size(100, 34);
-            btnThangNay.TabIndex = 0;
-            btnThangNay.Text = "Tháng này";
-            btnThangNay.UseVisualStyleBackColor = false;
-            btnThangNay.Click += btnThangNay_Click;
             // 
             // lblTrangThai
             // 
@@ -285,8 +247,6 @@ namespace QuanLyThuVien.GUI
 
         private Label lblTieuDe;
         private Panel pnlCongCu;
-        private ThanhPhan.NutBam btnThangNay;
-        private ThanhPhan.NutBam btnQuyNay;
         private Label lblTuNgay;
         private DateTimePicker dtpTuNgay;
         private Label lblDenNgay;
