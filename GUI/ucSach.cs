@@ -330,7 +330,6 @@ public partial class ucSach : UserControl
 
     private void btnThem_Click(object sender, EventArgs e)
     {
-        // Kiểm tra tên sách
         if (string.IsNullOrWhiteSpace(txtTenSach.Text))
         {
             MessageBox.Show("Vui lòng nhập tên sách!");
@@ -338,7 +337,6 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra tác giả
         if (string.IsNullOrWhiteSpace(txtTacGia.Text))
         {
             MessageBox.Show("Vui lòng nhập tên tác giả!");
@@ -346,7 +344,6 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra thể loại
         if (cboTheLoai.SelectedValue == null)
         {
             MessageBox.Show("Vui lòng chọn thể loại!");
@@ -356,22 +353,10 @@ public partial class ucSach : UserControl
         try
         {
             using var db = DBConnect.CreateContext();
+            using var transaction = db.Database.BeginTransaction();
 
-            // Tạo mã sách tự động
-            int soSach = db.Books.Count() + 1;
-            string maSach = "S" + soSach.ToString("D3");
-
-            // Kiểm tra mã sách trùng
-            while (db.Books.Any(b => b.BookCode == maSach))
-            {
-                soSach++;
-                maSach = "S" + soSach.ToString("D3");
-            }
-
-            // Tạo đối tượng sách
             var sach = new Models.Book
             {
-                BookCode = maSach,
                 Title = txtTenSach.Text.Trim(),
                 Author = txtTacGia.Text.Trim(),
 
@@ -386,24 +371,28 @@ public partial class ucSach : UserControl
                 AvailableQuantity = (int)numSoLuong.Value
             };
 
+            // Lần 1: Lưu để SQL Server tự cấp BookID
             db.Books.Add(sach);
             db.SaveChanges();
 
+            // Lần 2: Tạo BookCode theo BookID
+            sach.BookCode = "S" + sach.BookID.ToString("D3");
+
+            db.SaveChanges();
+            transaction.Commit();
+
             MessageBox.Show(
-                "Thêm sách thành công!\nMã sách: " + maSach,
+                $"Thêm sách thành công!\nMã sách: {sach.BookCode}",
                 "Thông báo",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+
             showData();
-            lblTrangThai.Text = "Thêm sách thành công.";
+            lblTrangThai.Text = "Thêm sách thành công!";
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                "Lỗi khi thêm sách:\n" + ex.Message,
-                "Lỗi",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            MessageBox.Show("Lỗi khi thêm sách:\n" + ex.Message);
         }
     }
 }

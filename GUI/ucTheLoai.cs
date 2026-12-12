@@ -99,37 +99,33 @@ public partial class ucTheLoai : UserControl
                 return;
             }
 
-            // Tạo mã thể loại tự động
-            int soThuTu = 1;
-            string maTheLoai = "TL" + soThuTu.ToString("D2");
-
-            while (db.Categories.Any(c => c.CategoryCode == maTheLoai))
-            {
-                soThuTu++;
-
-                if (soThuTu > 99)
-                {
-                    MessageBox.Show("Đã đạt giới hạn 99 thể loại!");
-                    return;
-                }
-
-                maTheLoai = "TL" + soThuTu.ToString("D2");
-            }
+            // Sử dụng transaction để đảm bảo dữ liệu đồng bộ
+            using var transaction = db.Database.BeginTransaction();
 
             var theLoai = new Models.Category
             {
-                CategoryCode = maTheLoai,
                 CategoryName = tenTheLoai,
+
                 Description = string.IsNullOrWhiteSpace(txtMoTa.Text)
                     ? null
                     : txtMoTa.Text.Trim()
             };
 
+            // Lần 1: Lưu để SQL Server tự cấp CategoryID
             db.Categories.Add(theLoai);
             db.SaveChanges();
 
+            // Lần 2: Tạo CategoryCode theo CategoryID
+            theLoai.CategoryCode = "TL" + theLoai.CategoryID.ToString("D2");
+
+            db.SaveChanges();
+
+            transaction.Commit();
+
             MessageBox.Show(
-                $"Thêm thể loại thành công!\nMã thể loại: {maTheLoai}",
+                $"Thêm thể loại thành công!\n" +
+                $"Mã thể loại: {theLoai.CategoryCode}\n" +
+                $"ID: {theLoai.CategoryID}",
                 "Thông báo",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -145,7 +141,6 @@ public partial class ucTheLoai : UserControl
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }
-
     }
 
     private void btnSua_Click(object sender, EventArgs e)
