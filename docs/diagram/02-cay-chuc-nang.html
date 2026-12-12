@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuanLyThuVien · Sơ đồ cây chức năng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1180px; width: 100%; min-width: 0; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 2.4vw + 0.75rem, 2.1rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1120px; display: block; }
+
+    @media print {
+      body { padding: 0.5rem; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Functional Tree · QuanLyThuVien · 7 màn hình</p>
+    <h1>Sơ đồ phân rã chức năng hệ thống</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1120 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tree-qltv-title tree-qltv-desc">
+        <title id="tree-qltv-title">Sơ đồ phân rã chức năng Quản lý thư viện</title>
+        <desc id="tree-qltv-desc">Cây chức năng 3 tầng từ cửa sổ chính frmMain chia thành 3 nhóm phân hệ (Danh mục và Kho sách, Quản lý độc giả, Mượn trả và Thống kê) gồm 7 màn hình UserControl.</desc>
+
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#bf4520"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+          </marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- CONNECTORS (drawn before nodes, orthogonal bus style) -->
+        <!-- Root (cx=560, bottom=92) -> Level 1 bus at y=124 -->
+        <line x1="560" y1="92" x2="560" y2="124" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="172" y1="124" x2="796" y2="124" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="172" y1="124" x2="172" y2="152" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="412" y1="124" x2="412" y2="152" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="796" y1="124" x2="796" y2="152" stroke="#4f5d75" stroke-width="1"/>
+
+        <!-- Branch 1 (cx=172, bottom=200) -> 2 leaves at cx=108, 236 -->
+        <line x1="172" y1="200" x2="172" y2="232" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="108" y1="232" x2="236" y2="232" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="108" y1="232" x2="108" y2="264" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="236" y1="232" x2="236" y2="264" stroke="#4f5d75" stroke-width="1"/>
+
+        <!-- Branch 2 (cx=412, bottom=200) -> 1 leaf at cx=412 -->
+        <line x1="412" y1="200" x2="412" y2="264" stroke="#4f5d75" stroke-width="1"/>
+
+        <!-- Branch 3 (cx=796, bottom=200) -> 4 leaves at cx=584, 724, 864, 1004 -->
+        <line x1="796" y1="200" x2="796" y2="232" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="584" y1="232" x2="1004" y2="232" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="584" y1="232" x2="584" y2="264" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="724" y1="232" x2="724" y2="264" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="864" y1="232" x2="864" y2="264" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="1004" y1="232" x2="1004" y2="264" stroke="#4f5d75" stroke-width="1"/>
+
+        <!-- ROOT NODE (coral focal — 1 only) -->
+        <rect x="440" y="40" width="240" height="52" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <text x="560" y="62" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Hệ thống Quản lý Thư viện</text>
+        <text x="560" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">frmMain · Sidebar 7 mục</text>
+
+        <!-- LEVEL 1: 3 MODULES -->
+        <rect x="48" y="152" width="248" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="172" y="173" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Danh mục &amp; Kho sách</text>
+        <text x="172" y="188" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Thành viên 1 · Books · Categories</text>
+
+        <rect x="332" y="152" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="412" y="173" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Quản lý độc giả</text>
+        <text x="412" y="188" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Thành viên 2 · Readers</text>
+
+        <rect x="524" y="152" width="544" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="796" y="173" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Giao dịch Mượn / Trả &amp; Thống kê</text>
+        <text x="796" y="188" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Thành viên 3 · BorrowRecords · BorrowDetails · Fines</text>
+
+        <!-- LEVEL 2: 7 SCREENS (leaves, thinner 0.8 stroke) -->
+        <rect x="48" y="264" width="120" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="108" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Quản lý sách</text>
+        <text x="108" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucSach</text>
+
+        <rect x="176" y="264" width="120" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="236" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Thể loại</text>
+        <text x="236" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucTheLoai</text>
+
+        <rect x="332" y="264" width="160" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="412" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Độc giả</text>
+        <text x="412" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucDocGia</text>
+
+        <rect x="524" y="264" width="120" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="584" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Lập phiếu</text>
+        <text x="584" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucLapPhieuMuon</text>
+
+        <rect x="664" y="264" width="120" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="724" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Trả sách</text>
+        <text x="724" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucTraSach</text>
+
+        <rect x="804" y="264" width="120" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="864" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">DS phiếu</text>
+        <text x="864" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucDanhSachPhieu</text>
+
+        <rect x="944" y="264" width="124" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="1006" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Thống kê</text>
+        <text x="1006" y="302" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ucThongKe</text>
+
+        <!-- LEGEND -->
+        <line x1="40" y1="360" x2="1080" y2="360" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <text x="40" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="112" y="378" width="16" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <text x="136" y="388" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Cửa sổ chính</text>
+
+        <rect x="240" y="378" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="264" y="388" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Nhóm phân hệ</text>
+
+        <rect x="380" y="378" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+        <text x="404" y="388" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Màn hình chức năng (UserControl)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

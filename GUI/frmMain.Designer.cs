@@ -30,7 +30,6 @@ namespace QuanLyThuVien.GUI
         {
             pnlMenu = new Panel();
             btnThongKe = new ThanhPhan.NutMenu();
-            btnTimKiem = new ThanhPhan.NutMenu();
             btnDanhSachPhieu = new ThanhPhan.NutMenu();
             btnTraSach = new ThanhPhan.NutMenu();
             btnLapPhieu = new ThanhPhan.NutMenu();
@@ -38,7 +37,6 @@ namespace QuanLyThuVien.GUI
             btnTheLoai = new ThanhPhan.NutMenu();
             btnSach = new ThanhPhan.NutMenu();
             lblThuVien = new Label();
-            btnDangXuat = new ThanhPhan.NutMenu();
             pnlNoiDung = new Panel();
             pnlMenu.SuspendLayout();
             SuspendLayout();
@@ -47,7 +45,6 @@ namespace QuanLyThuVien.GUI
             // 
             pnlMenu.BackColor = Color.FromArgb(30, 77, 43);
             pnlMenu.Controls.Add(btnThongKe);
-            pnlMenu.Controls.Add(btnTimKiem);
             pnlMenu.Controls.Add(btnDanhSachPhieu);
             pnlMenu.Controls.Add(btnTraSach);
             pnlMenu.Controls.Add(btnLapPhieu);
@@ -55,7 +52,6 @@ namespace QuanLyThuVien.GUI
             pnlMenu.Controls.Add(btnTheLoai);
             pnlMenu.Controls.Add(btnSach);
             pnlMenu.Controls.Add(lblThuVien);
-            pnlMenu.Controls.Add(btnDangXuat);
             pnlMenu.Dock = DockStyle.Left;
             pnlMenu.Location = new Point(0, 0);
             pnlMenu.Name = "pnlMenu";
@@ -66,22 +62,12 @@ namespace QuanLyThuVien.GUI
             // btnThongKe
             // 
             btnThongKe.Dock = DockStyle.Top;
-            btnThongKe.Location = new Point(0, 346);
+            btnThongKe.Location = new Point(0, 306);
             btnThongKe.Name = "btnThongKe";
             btnThongKe.Size = new Size(196, 40);
-            btnThongKe.TabIndex = 8;
+            btnThongKe.TabIndex = 7;
             btnThongKe.Text = "Thống kê";
             btnThongKe.Click += btnThongKe_Click;
-            // 
-            // btnTimKiem
-            // 
-            btnTimKiem.Dock = DockStyle.Top;
-            btnTimKiem.Location = new Point(0, 306);
-            btnTimKiem.Name = "btnTimKiem";
-            btnTimKiem.Size = new Size(196, 40);
-            btnTimKiem.TabIndex = 7;
-            btnTimKiem.Text = "Tìm kiếm";
-            btnTimKiem.Click += btnTimKiem_Click;
             // 
             // btnDanhSachPhieu
             // 
@@ -156,16 +142,6 @@ namespace QuanLyThuVien.GUI
             lblThuVien.Text = "Thư viện";
             lblThuVien.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // btnDangXuat
-            // 
-            btnDangXuat.Dock = DockStyle.Bottom;
-            btnDangXuat.Location = new Point(0, 622);
-            btnDangXuat.Name = "btnDangXuat";
-            btnDangXuat.Size = new Size(196, 40);
-            btnDangXuat.TabIndex = 9;
-            btnDangXuat.Text = "Đăng xuất";
-            btnDangXuat.Click += btnDangXuat_Click;
-            // 
             // pnlNoiDung
             // 
             pnlNoiDung.Dock = DockStyle.Fill;
@@ -202,9 +178,7 @@ namespace QuanLyThuVien.GUI
         private ThanhPhan.NutMenu btnLapPhieu;
         private ThanhPhan.NutMenu btnTraSach;
         private ThanhPhan.NutMenu btnDanhSachPhieu;
-        private ThanhPhan.NutMenu btnTimKiem;
         private ThanhPhan.NutMenu btnThongKe;
-        private ThanhPhan.NutMenu btnDangXuat;
         private Panel pnlNoiDung;
     }
 }

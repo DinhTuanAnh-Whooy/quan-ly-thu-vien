@@ -1,17 +1,12 @@
-using System.ComponentModel;
 using QuanLyThuVien.GUI.ThanhPhan;
 
 namespace QuanLyThuVien.GUI;
 
 /// <summary>
-/// Cửa sổ chính: menu bên trái (8 mục chức năng + Đăng xuất), nội dung bên phải.
+/// Cửa sổ chính: menu bên trái (7 mục chức năng), nội dung bên phải.
 /// </summary>
 public partial class frmMain : Form
 {
-    /// <summary>true khi người dùng bấm Đăng xuất (Program sẽ mở lại form đăng nhập).</summary>
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool DangXuat { get; private set; }
-
     public frmMain()
     {
         InitializeComponent();
@@ -40,16 +35,5 @@ public partial class frmMain : Form
     private void btnLapPhieu_Click(object? sender, EventArgs e) => HienThi(btnLapPhieu, new ucLapPhieuMuon());
     private void btnTraSach_Click(object? sender, EventArgs e) => HienThi(btnTraSach, new ucTraSach());
     private void btnDanhSachPhieu_Click(object? sender, EventArgs e) => HienThi(btnDanhSachPhieu, new ucDanhSachPhieu());
-    private void btnTimKiem_Click(object? sender, EventArgs e) => HienThi(btnTimKiem, new ucTimKiem());
     private void btnThongKe_Click(object? sender, EventArgs e) => HienThi(btnThongKe, new ucThongKe());
-
-    private void btnDangXuat_Click(object? sender, EventArgs e)
-    {
-        if (MessageBox.Show("Bạn có chắc muốn đăng xuất?", "Xác nhận",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-            return;
-
-        DangXuat = true;
-        Close();
-    }
 }
