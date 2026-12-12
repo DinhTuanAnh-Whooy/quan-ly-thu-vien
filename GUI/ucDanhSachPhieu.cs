@@ -3,9 +3,6 @@ using QuanLyThuVien.DAL;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình tra cứu danh sách phiếu mượn và chi tiết phiếu (Thành viên 3).
-/// </summary>
 public partial class ucDanhSachPhieu : UserControl
 {
     public ucDanhSachPhieu()
@@ -20,9 +17,6 @@ public partial class ucDanhSachPhieu : UserControl
         dgvPhieuMuon.SelectionChanged += (_, _) => HienChiTietPhieuDangChon();
     }
 
-    /// <summary>
-    /// Tự động cập nhật các phiếu quá hạn, sau đó lọc và hiển thị danh sách phiếu bằng LINQ.
-    /// </summary>
     public void showData()
     {
         try
@@ -88,9 +82,6 @@ public partial class ucDanhSachPhieu : UserControl
         }
     }
 
-    /// <summary>
-    /// Hiển thị danh sách sách chi tiết, ngày trả và tiền phạt của từng đầu sách trong phiếu đang chọn.
-    /// </summary>
     private void HienChiTietPhieuDangChon()
     {
         string? borrowCode = dgvPhieuMuon.CurrentRow?.Cells[colMaPhieu.Name].Value?.ToString();

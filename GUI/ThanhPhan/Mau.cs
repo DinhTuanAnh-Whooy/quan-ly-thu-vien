@@ -1,8 +1,5 @@
 namespace QuanLyThuVien.GUI.ThanhPhan;
 
-/// <summary>
-/// Bảng màu dùng chung, lấy theo bản thiết kế PDF (tông xanh lá đậm).
-/// </summary>
 public static class Mau
 {
     public static readonly Color Sidebar = Color.FromArgb(30, 77, 43);          // #1E4D2B

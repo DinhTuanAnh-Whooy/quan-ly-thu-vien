@@ -4,10 +4,6 @@ using QuanLyThuVien.Models;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình trả sách và tính phí phạt (Thành viên 3).
-/// Trên: danh sách các phiếu chưa trả (có tìm kiếm). Dưới: chi tiết sách cần trả của phiếu đang chọn.
-/// </summary>
 public partial class ucTraSach : UserControl
 {
     private const decimal PhiPhatMoiNgay = 2000m;
@@ -46,9 +42,6 @@ public partial class ucTraSach : UserControl
         dgvSachTra.DataError += dgvSachTra_DataError;
     }
 
-    /// <summary>
-    /// Nạp danh sách các phiếu chưa trả (Đang mượn / Quá hạn), có lọc theo từ khóa tìm kiếm.
-    /// </summary>
     public void showData()
     {
         try
@@ -122,9 +115,6 @@ public partial class ucTraSach : UserControl
             TaiPhieuTheoMa(borrowCode);
     }
 
-    /// <summary>
-    /// Nạp danh sách sách chưa trả của phiếu đang chọn lên bảng dưới.
-    /// </summary>
     private void TaiPhieuTheoMa(string borrowCode)
     {
         try
@@ -260,10 +250,6 @@ public partial class ucTraSach : UserControl
         e.ThrowException = false;
     }
 
-    /// <summary>
-    /// Xác nhận trả các sách đã chọn: cập nhật ReturnedQuantity, ReturnDate, cộng lại AvailableQuantity,
-    /// đổi trạng thái phiếu thành "Đã trả" nếu trả hết, và lưu Fines gắn với từng BorrowDetailID.
-    /// </summary>
     private void btnTraSach_Click(object? sender, EventArgs e)
     {
         if (_phieuHienTai == null)

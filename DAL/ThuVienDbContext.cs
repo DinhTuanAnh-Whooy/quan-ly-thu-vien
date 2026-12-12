@@ -3,9 +3,6 @@ using QuanLyThuVien.Models;
 
 namespace QuanLyThuVien.DAL;
 
-/// <summary>
-/// DbContext của Entity Framework Core ánh xạ 7 bảng trong cơ sở dữ liệu QuanLyThuVien.
-/// </summary>
 public class ThuVienDbContext : DbContext
 {
     private readonly string _connectionString;

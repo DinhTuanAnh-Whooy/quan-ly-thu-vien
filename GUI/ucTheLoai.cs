@@ -2,9 +2,6 @@ using QuanLyThuVien.DAL;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình quản lý thể loại. Thành viên 1 nối thêm nghiệp vụ thêm/sửa/xóa vào đây.
-/// </summary>
 public partial class ucTheLoai : UserControl
 {
     public ucTheLoai()

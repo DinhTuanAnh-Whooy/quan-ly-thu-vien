@@ -3,9 +3,6 @@ using QuanLyThuVien.Models;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình lập phiếu mượn (Thành viên 3).
-/// </summary>
 public partial class ucLapPhieuMuon : UserControl
 {
     private const int DefaultUserId = 1;
@@ -39,9 +36,6 @@ public partial class ucLapPhieuMuon : UserControl
         dgvSachChon.CellContentClick += dgvSachChon_CellContentClick;
     }
 
-    /// <summary>
-    /// Nạp danh sách độc giả và danh sách sách còn trong kho từ SQL Server.
-    /// </summary>
     public void showData()
     {
         try
@@ -85,9 +79,6 @@ public partial class ucLapPhieuMuon : UserControl
         }
     }
 
-    /// <summary>
-    /// Hiển thị SĐT và tổng số sách độc giả đang chọn hiện đang mượn.
-    /// </summary>
     private void CapNhatThongTinDocGia()
     {
         if (cboDocGia.SelectedValue is not int readerId)
@@ -147,9 +138,6 @@ public partial class ucLapPhieuMuon : UserControl
         CapNhatBangSachChon();
     }
 
-    /// <summary>
-    /// Thêm sách đang chọn vào danh sách tạm của phiếu (có kiểm tra tồn kho).
-    /// </summary>
     private void btnThemSach_Click(object? sender, EventArgs e)
     {
         if (cboSach.SelectedValue is not int bookId)
@@ -230,9 +218,6 @@ public partial class ucLapPhieuMuon : UserControl
         }
     }
 
-    /// <summary>
-    /// Tự sinh mã phiếu tiếp theo dạng PM018, PM019... không trùng lặp.
-    /// </summary>
     private static string TaoMaPhieuMoi(ThuVienDbContext db)
     {
         int soLonNhat = 0;
@@ -251,9 +236,6 @@ public partial class ucLapPhieuMuon : UserControl
         return $"PM{soLonNhat + 1:D3}";
     }
 
-    /// <summary>
-    /// Lưu phiếu mượn, chi tiết phiếu mượn và trừ số lượng sách còn lại trong kho.
-    /// </summary>
     private void btnLapPhieu_Click(object? sender, EventArgs e)
     {
         if (cboDocGia.SelectedValue is not int readerId)

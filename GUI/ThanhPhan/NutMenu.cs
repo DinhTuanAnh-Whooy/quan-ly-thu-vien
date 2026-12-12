@@ -2,9 +2,6 @@ using System.ComponentModel;
 
 namespace QuanLyThuVien.GUI.ThanhPhan;
 
-/// <summary>
-/// Nút trên thanh menu bên trái. <see cref="DangChon"/> = true thì nút được tô sáng.
-/// </summary>
 public class NutMenu : Button
 {
     private bool _dangChon;

@@ -3,9 +3,6 @@ using QuanLyThuVien.DAL;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình thống kê. pnlBieuDo để trống cho phần vẽ biểu đồ sau.
-/// </summary>
 public partial class ucThongKe : UserControl
 {
     public ucThongKe()

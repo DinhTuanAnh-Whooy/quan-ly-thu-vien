@@ -1,9 +1,5 @@
 namespace QuanLyThuVien.GUI.ThanhPhan;
 
-/// <summary>
-/// DataGridView có sẵn kiểu dáng theo bản thiết kế: tiêu đề xanh đậm, chọn cả dòng, chỉ đọc.
-/// Kéo từ Toolbox ra rồi thêm cột bằng "Edit Columns...".
-/// </summary>
 public class BangDuLieu : DataGridView
 {
     public BangDuLieu()

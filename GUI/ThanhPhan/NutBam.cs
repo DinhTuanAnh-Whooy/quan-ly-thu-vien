@@ -2,20 +2,10 @@ using System.ComponentModel;
 
 namespace QuanLyThuVien.GUI.ThanhPhan;
 
-/// <summary>Các kiểu nút theo bản thiết kế.</summary>
 public enum KieuNut
 {
-    /// <summary>Nền xanh, chữ trắng (Thêm, Tìm, Lập phiếu...).</summary>
-    Chinh,
-    /// <summary>Nền trắng, chữ xanh (Sửa, Làm mới...).</summary>
-    Phu,
-    /// <summary>Nền trắng, viền và chữ đỏ (Xóa).</summary>
-    Xoa
 }
 
-/// <summary>
-/// Nút bấm có sẵn màu theo bản thiết kế. Kéo từ Toolbox ra rồi đổi thuộc tính <see cref="Kieu"/>.
-/// </summary>
 public class NutBam : Button
 {
     private KieuNut _kieu = KieuNut.Chinh;

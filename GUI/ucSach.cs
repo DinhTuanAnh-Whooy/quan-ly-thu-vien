@@ -3,9 +3,6 @@ using QuanLyThuVien.DAL;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình quản lý sách. Thành viên 1 nối thêm nghiệp vụ thêm/sửa/xóa/lọc vào đây.
-/// </summary>
 public partial class ucSach : UserControl
 {
     public ucSach()

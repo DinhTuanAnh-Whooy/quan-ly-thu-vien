@@ -1,8 +1,5 @@
 namespace QuanLyThuVien.GUI.ThanhPhan;
 
-/// <summary>
-/// Panel nền trắng có viền xám nhạt, dùng làm khung nhập liệu.
-/// </summary>
 public class KhungTrang : Panel
 {
     public KhungTrang()

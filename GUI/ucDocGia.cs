@@ -2,9 +2,6 @@ using QuanLyThuVien.DAL;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Màn hình quản lý độc giả (bảng Readers). Thành viên 2 nối thêm nghiệp vụ vào đây.
-/// </summary>
 public partial class ucDocGia : UserControl
 {
     public ucDocGia()

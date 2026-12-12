@@ -2,9 +2,6 @@ using QuanLyThuVien.GUI.ThanhPhan;
 
 namespace QuanLyThuVien.GUI;
 
-/// <summary>
-/// Cửa sổ chính: menu bên trái (7 mục chức năng), nội dung bên phải.
-/// </summary>
 public partial class frmMain : Form
 {
     public frmMain()
@@ -13,9 +10,6 @@ public partial class frmMain : Form
         HienThi(btnSach, new ucSach());
     }
 
-    /// <summary>
-    /// Tô sáng nút menu được chọn và thay màn hình trong vùng nội dung.
-    /// </summary>
     private void HienThi(NutMenu nut, UserControl manHinh)
     {
         foreach (var n in pnlMenu.Controls.OfType<NutMenu>())

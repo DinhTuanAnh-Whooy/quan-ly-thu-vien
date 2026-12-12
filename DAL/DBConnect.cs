@@ -3,9 +3,6 @@ using Microsoft.Extensions.Configuration;
 
 namespace QuanLyThuVien.DAL;
 
-/// <summary>
-/// Quản lý chuỗi kết nối SQL Server (đọc từ appsettings.json) và tạo kết nối / DbContext dùng chung cho toàn dự án.
-/// </summary>
 public static class DBConnect
 {
     private const string DefaultFallback =
@@ -13,9 +10,6 @@ public static class DBConnect
 
     private static string? _connectionString;
 
-    /// <summary>
-    /// Chuỗi kết nối hiện tại, ưu tiên đọc từ ConnectionStrings:DefaultConnection trong appsettings.json.
-    /// </summary>
     public static string ConnectionString
     {
         get
@@ -36,25 +30,16 @@ public static class DBConnect
         }
     }
 
-    /// <summary>
-    /// Tạo mới một EF Core DbContext để truy vấn LINQ (nên bọc trong using).
-    /// </summary>
     public static ThuVienDbContext CreateContext()
     {
         return new ThuVienDbContext(ConnectionString);
     }
 
-    /// <summary>
-    /// Tạo mới một SqlConnection (dùng khi cần kiểm tra kết nối hoặc chạy truy vấn thuần).
-    /// </summary>
     public static SqlConnection GetConnection()
     {
         return new SqlConnection(ConnectionString);
     }
 
-    /// <summary>
-    /// Kiểm tra kết nối tới SQL Server và cơ sở dữ liệu QuanLyThuVien.
-    /// </summary>
     public static bool TestConnection(out string message)
     {
         try
