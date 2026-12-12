@@ -7,16 +7,15 @@ public partial class ucLapPhieuMuon : UserControl
 {
     private const int DefaultUserId = 1;
 
-    private readonly List<SachChonItem> _dsSachChon = new();
+    private List<SachChonItem> _dsSachChon = new List<SachChonItem>();
 
     private class SachChonItem
     {
         public int BookID { get; set; }
-        public string BookCode { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
+        public string BookCode { get; set; } = "";
+        public string Title { get; set; } = "";
         public int Quantity { get; set; }
         public DateTime DueDate { get; set; }
-        public int SoLuongCon { get; set; }
     }
 
     public ucLapPhieuMuon()
@@ -26,7 +25,7 @@ public partial class ucLapPhieuMuon : UserControl
         dtpNgayMuon.Value = DateTime.Today;
         dtpHanTra.Value = DateTime.Today.AddDays(14);
 
-        Load += (_, _) => { if (!DesignMode) showData(); };
+        Load += ucLapPhieuMuon_Load;
         cboDocGia.SelectedIndexChanged += cboDocGia_SelectedIndexChanged;
         dtpNgayMuon.ValueChanged += dtpNgayMuon_ValueChanged;
         dtpHanTra.ValueChanged += dtpHanTra_ValueChanged;
@@ -36,38 +35,50 @@ public partial class ucLapPhieuMuon : UserControl
         dgvSachChon.CellContentClick += dgvSachChon_CellContentClick;
     }
 
+    private void ucLapPhieuMuon_Load(object? sender, EventArgs e)
+    {
+        if (!DesignMode)
+        {
+            showData();
+        }
+    }
+
+    /// <summary>
+    /// Nạp danh sách độc giả và sách còn trong kho từ SQL Server.
+    /// </summary>
     public void showData()
     {
         try
         {
-            using var db = DBConnect.CreateContext();
+            using (var db = DBConnect.CreateContext())
+            {
+                var dsDocGia = db.Readers
+                    .OrderBy(r => r.ReaderCode)
+                    .Select(r => new
+                    {
+                        r.ReaderID,
+                        HienThi = $"{r.ReaderCode} · {r.FullName}"
+                    })
+                    .ToList();
 
-            var dsDocGia = db.Readers
-                .OrderBy(r => r.ReaderCode)
-                .Select(r => new
-                {
-                    r.ReaderID,
-                    HienThi = $"{r.ReaderCode} · {r.FullName}"
-                })
-                .ToList();
+                cboDocGia.DataSource = dsDocGia;
+                cboDocGia.DisplayMember = "HienThi";
+                cboDocGia.ValueMember = "ReaderID";
 
-            cboDocGia.DataSource = dsDocGia;
-            cboDocGia.DisplayMember = "HienThi";
-            cboDocGia.ValueMember = "ReaderID";
+                var dsSach = db.Books
+                    .Where(b => b.AvailableQuantity > 0)
+                    .OrderBy(b => b.BookCode)
+                    .Select(b => new
+                    {
+                        b.BookID,
+                        HienThi = $"{b.BookCode} · {b.Title} (còn {b.AvailableQuantity})"
+                    })
+                    .ToList();
 
-            var dsSach = db.Books
-                .Where(b => b.AvailableQuantity > 0)
-                .OrderBy(b => b.BookCode)
-                .Select(b => new
-                {
-                    b.BookID,
-                    HienThi = $"{b.BookCode} · {b.Title} (còn {b.AvailableQuantity})"
-                })
-                .ToList();
-
-            cboSach.DataSource = dsSach;
-            cboSach.DisplayMember = "HienThi";
-            cboSach.ValueMember = "BookID";
+                cboSach.DataSource = dsSach;
+                cboSach.DisplayMember = "HienThi";
+                cboSach.ValueMember = "BookID";
+            }
 
             CapNhatThongTinDocGia();
             CapNhatBangSachChon();
@@ -81,26 +92,42 @@ public partial class ucLapPhieuMuon : UserControl
 
     private void CapNhatThongTinDocGia()
     {
-        if (cboDocGia.SelectedValue is not int readerId)
+        if (cboDocGia.SelectedValue == null)
         {
             lblGiaTriDienThoai.Text = "—";
             lblGiaTriDangMuon.Text = "0 cuốn";
             return;
         }
 
+        if (!int.TryParse(cboDocGia.SelectedValue.ToString(), out int readerId))
+        {
+            return;
+        }
+
         try
         {
-            using var db = DBConnect.CreateContext();
+            using (var db = DBConnect.CreateContext())
+            {
+                var docGia = db.Readers.FirstOrDefault(r => r.ReaderID == readerId);
+                if (docGia != null && !string.IsNullOrWhiteSpace(docGia.Phone))
+                {
+                    lblGiaTriDienThoai.Text = docGia.Phone;
+                }
+                else
+                {
+                    lblGiaTriDienThoai.Text = "—";
+                }
 
-            var docGia = db.Readers.FirstOrDefault(r => r.ReaderID == readerId);
-            lblGiaTriDienThoai.Text = string.IsNullOrWhiteSpace(docGia?.Phone) ? "—" : docGia.Phone;
+                // Lấy các chi tiết sách chưa trả của độc giả để cộng tổng
+                var chiTietDangMuon = db.BorrowDetails
+                    .Where(d => d.BorrowRecord != null
+                             && d.BorrowRecord.ReaderID == readerId
+                             && (d.BorrowRecord.Status == "Đang mượn" || d.BorrowRecord.Status == "Quá hạn"))
+                    .ToList();
 
-            int dangMuon = db.BorrowRecords
-                .Where(p => p.ReaderID == readerId && (p.Status == "Đang mượn" || p.Status == "Quá hạn"))
-                .SelectMany(p => p.BorrowDetails)
-                .Sum(d => (int?)(d.Quantity - d.ReturnedQuantity)) ?? 0;
-
-            lblGiaTriDangMuon.Text = $"{dangMuon} cuốn";
+                int dangMuon = chiTietDangMuon.Sum(d => d.Quantity - d.ReturnedQuantity);
+                lblGiaTriDangMuon.Text = $"{dangMuon} cuốn";
+            }
         }
         catch
         {
@@ -133,14 +160,16 @@ public partial class ucLapPhieuMuon : UserControl
     private void dtpHanTra_ValueChanged(object? sender, EventArgs e)
     {
         foreach (var item in _dsSachChon)
+        {
             item.DueDate = dtpHanTra.Value.Date;
+        }
 
         CapNhatBangSachChon();
     }
 
     private void btnThemSach_Click(object? sender, EventArgs e)
     {
-        if (cboSach.SelectedValue is not int bookId)
+        if (cboSach.SelectedValue == null || !int.TryParse(cboSach.SelectedValue.ToString(), out int bookId))
         {
             MessageBox.Show("Vui lòng chọn sách cần mượn.", "Thông báo",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -157,46 +186,52 @@ public partial class ucLapPhieuMuon : UserControl
 
         try
         {
-            using var db = DBConnect.CreateContext();
-            var sach = db.Books.FirstOrDefault(b => b.BookID == bookId);
-            if (sach == null)
+            using (var db = DBConnect.CreateContext())
             {
-                MessageBox.Show("Không tìm thấy sách trong cơ sở dữ liệu.", "Lỗi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            var daCo = _dsSachChon.FirstOrDefault(x => x.BookID == bookId);
-            int tongSauKhiThem = (daCo?.Quantity ?? 0) + soLuongThem;
-
-            if (tongSauKhiThem > sach.AvailableQuantity)
-            {
-                MessageBox.Show(
-                    $"Sách \"{sach.Title}\" chỉ còn {sach.AvailableQuantity} cuốn trong kho.",
-                    "Không đủ số lượng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (daCo != null)
-            {
-                daCo.Quantity = tongSauKhiThem;
-                daCo.DueDate = dtpHanTra.Value.Date;
-            }
-            else
-            {
-                _dsSachChon.Add(new SachChonItem
+                var sach = db.Books.FirstOrDefault(b => b.BookID == bookId);
+                if (sach == null)
                 {
-                    BookID = sach.BookID,
-                    BookCode = sach.BookCode,
-                    Title = sach.Title,
-                    Quantity = soLuongThem,
-                    DueDate = dtpHanTra.Value.Date,
-                    SoLuongCon = sach.AvailableQuantity
-                });
-            }
+                    MessageBox.Show("Không tìm thấy sách trong cơ sở dữ liệu.", "Lỗi",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-            numSoLuongMuon.Value = 1;
-            CapNhatBangSachChon();
+                // Nếu sách đã có trong giỏ tạm thì cộng dồn số lượng
+                var daCo = _dsSachChon.FirstOrDefault(x => x.BookID == bookId);
+                int soLuongCu = 0;
+                if (daCo != null)
+                {
+                    soLuongCu = daCo.Quantity;
+                }
+
+                int tongSauKhiThem = soLuongCu + soLuongThem;
+                if (tongSauKhiThem > sach.AvailableQuantity)
+                {
+                    MessageBox.Show($"Sách \"{sach.Title}\" chỉ còn {sach.AvailableQuantity} cuốn trong kho.",
+                        "Không đủ số lượng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (daCo != null)
+                {
+                    daCo.Quantity = tongSauKhiThem;
+                    daCo.DueDate = dtpHanTra.Value.Date;
+                }
+                else
+                {
+                    _dsSachChon.Add(new SachChonItem
+                    {
+                        BookID = sach.BookID,
+                        BookCode = sach.BookCode,
+                        Title = sach.Title,
+                        Quantity = soLuongThem,
+                        DueDate = dtpHanTra.Value.Date
+                    });
+                }
+
+                numSoLuongMuon.Value = 1;
+                CapNhatBangSachChon();
+            }
         }
         catch (Exception ex)
         {
@@ -208,37 +243,49 @@ public partial class ucLapPhieuMuon : UserControl
     private void dgvSachChon_CellContentClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0 || e.ColumnIndex != colBoChon.Index)
-            return;
-
-        string? bookCode = dgvSachChon.Rows[e.RowIndex].Cells[colMaSach.Name].Value?.ToString();
-        if (!string.IsNullOrEmpty(bookCode))
         {
-            _dsSachChon.RemoveAll(x => x.BookCode == bookCode);
-            CapNhatBangSachChon();
+            return;
         }
+
+        var giaTri = dgvSachChon.Rows[e.RowIndex].Cells[colMaSach.Name].Value;
+        if (giaTri == null)
+        {
+            return;
+        }
+
+        string bookCode = giaTri.ToString()!;
+        _dsSachChon.RemoveAll(x => x.BookCode == bookCode);
+        CapNhatBangSachChon();
     }
 
-    private static string TaoMaPhieuMoi(ThuVienDbContext db)
+    /// <summary>
+    /// Tự sinh mã phiếu tiếp theo dạng PM018, PM019... dựa trên mã lớn nhất hiện có.
+    /// </summary>
+    private string TaoMaPhieuMoi(ThuVienDbContext db)
     {
-        int soLonNhat = 0;
-        var dsMa = db.BorrowRecords.Select(p => p.BorrowCode).ToList();
-
-        foreach (var ma in dsMa)
+        int soMoi = db.BorrowRecords.Count() + 1;
+        if (db.BorrowRecords.Any())
         {
-            if (ma.StartsWith("PM", StringComparison.OrdinalIgnoreCase) &&
-                int.TryParse(ma.Substring(2), out int so) &&
-                so > soLonNhat)
+            int maxId = db.BorrowRecords.Max(p => p.BorrowID);
+            if (maxId + 1 > soMoi)
             {
-                soLonNhat = so;
+                soMoi = maxId + 1;
             }
         }
 
-        return $"PM{soLonNhat + 1:D3}";
+        string ma = "PM" + soMoi.ToString("000");
+        while (db.BorrowRecords.Any(p => p.BorrowCode == ma))
+        {
+            soMoi++;
+            ma = "PM" + soMoi.ToString("000");
+        }
+
+        return ma;
     }
 
     private void btnLapPhieu_Click(object? sender, EventArgs e)
     {
-        if (cboDocGia.SelectedValue is not int readerId)
+        if (cboDocGia.SelectedValue == null || !int.TryParse(cboDocGia.SelectedValue.ToString(), out int readerId))
         {
             MessageBox.Show("Vui lòng chọn độc giả.", "Thông báo",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -261,84 +308,82 @@ public partial class ucLapPhieuMuon : UserControl
 
         try
         {
-            using var db = DBConnect.CreateContext();
-
-            // Kiểm tra trạng thái thẻ và hạn thẻ của độc giả
-            var docGia = db.Readers.FirstOrDefault(r => r.ReaderID == readerId);
-            if (docGia == null)
+            using (var db = DBConnect.CreateContext())
             {
-                MessageBox.Show("Không tìm thấy độc giả.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (docGia.ReaderStatus != "Đang hoạt động")
-            {
-                MessageBox.Show($"Thẻ của độc giả \"{docGia.FullName}\" đang bị {docGia.ReaderStatus}, không thể mượn sách.",
-                    "Không thể lập phiếu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (docGia.CardExpiryDate.HasValue && docGia.CardExpiryDate.Value.Date < DateTime.Today)
-            {
-                MessageBox.Show($"Thẻ của độc giả \"{docGia.FullName}\" đã hết hạn ngày {docGia.CardExpiryDate:dd/MM/yyyy}.",
-                    "Thẻ hết hạn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            var xacNhan = MessageBox.Show(
-                $"Xác nhận lập phiếu mượn gồm {_dsSachChon.Sum(x => x.Quantity)} cuốn cho độc giả {docGia.FullName}?",
-                "Xác nhận lập phiếu", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            if (xacNhan != DialogResult.Yes)
-                return;
-
-            using var tran = db.Database.BeginTransaction();
-
-            foreach (var item in _dsSachChon)
-            {
-                var sach = db.Books.FirstOrDefault(b => b.BookID == item.BookID);
-                if (sach == null || sach.AvailableQuantity < item.Quantity)
+                var docGia = db.Readers.FirstOrDefault(r => r.ReaderID == readerId);
+                if (docGia == null)
                 {
-                    MessageBox.Show(
-                        $"Sách \"{item.Title}\" không còn đủ số lượng trong kho.",
+                    MessageBox.Show("Không tìm thấy độc giả.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (docGia.ReaderStatus != "Đang hoạt động")
+                {
+                    MessageBox.Show($"Thẻ của độc giả \"{docGia.FullName}\" đang bị {docGia.ReaderStatus}, không thể mượn sách.",
                         "Không thể lập phiếu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-            }
 
-            string maPhieuMoi = TaoMaPhieuMoi(db);
-            var phieu = new BorrowRecord
-            {
-                BorrowCode = maPhieuMoi,
-                ReaderID = readerId,
-                UserID = DefaultUserId,
-                BorrowDate = dtpNgayMuon.Value.Date,
-                DueDate = dtpHanTra.Value.Date,
-                Status = "Đang mượn"
-            };
-            db.BorrowRecords.Add(phieu);
-            db.SaveChanges();
-
-            foreach (var item in _dsSachChon)
-            {
-                db.BorrowDetails.Add(new BorrowDetail
+                if (docGia.CardExpiryDate != null && docGia.CardExpiryDate.Value.Date < DateTime.Today)
                 {
-                    BorrowID = phieu.BorrowID,
-                    BookID = item.BookID,
-                    Quantity = item.Quantity,
-                    ReturnedQuantity = 0,
-                    ReturnDate = null
-                });
+                    MessageBox.Show($"Thẻ của độc giả \"{docGia.FullName}\" đã hết hạn ngày {docGia.CardExpiryDate:dd/MM/yyyy}.",
+                        "Thẻ hết hạn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
-                var sach = db.Books.First(b => b.BookID == item.BookID);
-                sach.AvailableQuantity -= item.Quantity;
+                int tongCuon = _dsSachChon.Sum(x => x.Quantity);
+                var xacNhan = MessageBox.Show(
+                    $"Xác nhận lập phiếu mượn gồm {tongCuon} cuốn cho độc giả {docGia.FullName}?",
+                    "Xác nhận lập phiếu", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (xacNhan != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                // Kiểm tra tồn kho thực tế của từng sách
+                foreach (var item in _dsSachChon)
+                {
+                    var sach = db.Books.FirstOrDefault(b => b.BookID == item.BookID);
+                    if (sach == null || sach.AvailableQuantity < item.Quantity)
+                    {
+                        MessageBox.Show($"Sách \"{item.Title}\" không còn đủ số lượng trong kho.",
+                            "Không thể lập phiếu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+
+                // Tạo phiếu mượn và gắn luôn danh sách chi tiết vào phieu.BorrowDetails
+                var phieu = new BorrowRecord
+                {
+                    BorrowCode = TaoMaPhieuMoi(db),
+                    ReaderID = readerId,
+                    UserID = DefaultUserId,
+                    BorrowDate = dtpNgayMuon.Value.Date,
+                    DueDate = dtpHanTra.Value.Date,
+                    Status = "Đang mượn"
+                };
+
+                foreach (var item in _dsSachChon)
+                {
+                    phieu.BorrowDetails.Add(new BorrowDetail
+                    {
+                        BookID = item.BookID,
+                        Quantity = item.Quantity,
+                        ReturnedQuantity = 0,
+                        ReturnDate = null
+                    });
+
+                    var sach = db.Books.First(b => b.BookID == item.BookID);
+                    sach.AvailableQuantity = sach.AvailableQuantity - item.Quantity;
+                }
+
+                db.BorrowRecords.Add(phieu);
+                db.SaveChanges(); // EF Core tự gom toàn bộ vào 1 giao dịch duy nhất
+
+                MessageBox.Show($"Lập phiếu mượn {phieu.BorrowCode} thành công!", "Thành công",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
-            db.SaveChanges();
-            tran.Commit();
-
-            MessageBox.Show($"Lập phiếu mượn {phieu.BorrowCode} thành công!", "Thành công",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             _dsSachChon.Clear();
             showData();

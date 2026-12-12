@@ -10,68 +10,105 @@ public partial class ucDanhSachPhieu : UserControl
         InitializeComponent();
         cboTrangThai.SelectedIndex = 0;
 
-        Load += (_, _) => { if (!DesignMode) showData(); };
-        btnTim.Click += (_, _) => showData();
-        cboTrangThai.SelectedIndexChanged += (_, _) => { if (IsHandleCreated) showData(); };
+        Load += ucDanhSachPhieu_Load;
+        btnTim.Click += btnTim_Click;
+        cboTrangThai.SelectedIndexChanged += cboTrangThai_SelectedIndexChanged;
         txtTuKhoa.KeyDown += txtTuKhoa_KeyDown;
-        dgvPhieuMuon.SelectionChanged += (_, _) => HienChiTietPhieuDangChon();
+        dgvPhieuMuon.SelectionChanged += dgvPhieuMuon_SelectionChanged;
     }
 
+    private void ucDanhSachPhieu_Load(object? sender, EventArgs e)
+    {
+        if (!DesignMode)
+        {
+            showData();
+        }
+    }
+
+    private void btnTim_Click(object? sender, EventArgs e)
+    {
+        showData();
+    }
+
+    private void cboTrangThai_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (IsHandleCreated)
+        {
+            showData();
+        }
+    }
+
+    private void dgvPhieuMuon_SelectionChanged(object? sender, EventArgs e)
+    {
+        HienChiTietPhieuDangChon();
+    }
+
+    /// <summary>
+    /// Tự động cập nhật phiếu quá hạn, sau đó lọc và hiển thị danh sách phiếu bằng LINQ.
+    /// </summary>
     public void showData()
     {
         try
         {
-            using var db = DBConnect.CreateContext();
-
-            // 1. Tự động chuyển trạng thái các phiếu "Đang mượn" đã quá DueDate sang "Quá hạn"
-            var phieuQuaHan = db.BorrowRecords
-                .Where(p => p.Status == "Đang mượn" && p.DueDate < DateTime.Today)
-                .ToList();
-
-            if (phieuQuaHan.Count > 0)
+            using (var db = DBConnect.CreateContext())
             {
-                foreach (var p in phieuQuaHan)
-                    p.Status = "Quá hạn";
+                // 1. Tự động chuyển phiếu "Đang mượn" đã quá DueDate sang "Quá hạn"
+                var phieuQuaHan = db.BorrowRecords
+                    .Where(p => p.Status == "Đang mượn" && p.DueDate < DateTime.Today)
+                    .ToList();
 
-                db.SaveChanges();
-            }
-
-            // 2. Truy vấn LINQ lọc theo mã phiếu (PM...), tên độc giả, mã thẻ và trạng thái
-            string tuKhoa = txtTuKhoa.Text.Trim().ToLower();
-            string trangThai = cboTrangThai.SelectedItem?.ToString() ?? "Mọi trạng thái";
-
-            var query = db.BorrowRecords
-                .Include(p => p.Reader)
-                .Include(p => p.User)
-                .AsQueryable();
-
-            if (trangThai != "Mọi trạng thái")
-                query = query.Where(p => p.Status == trangThai);
-
-            if (!string.IsNullOrEmpty(tuKhoa))
-            {
-                query = query.Where(p =>
-                    p.BorrowCode.ToLower().Contains(tuKhoa) ||
-                    (p.Reader != null && p.Reader.FullName.ToLower().Contains(tuKhoa)) ||
-                    (p.Reader != null && p.Reader.ReaderCode.ToLower().Contains(tuKhoa)));
-            }
-
-            var dsPhieu = query
-                .OrderByDescending(p => p.BorrowID)
-                .Select(p => new
+                if (phieuQuaHan.Count > 0)
                 {
-                    p.BorrowCode,
-                    ReaderName = p.Reader != null ? p.Reader.FullName : "",
-                    StaffName = p.User != null ? p.User.FullName : "",
-                    p.BorrowDate,
-                    p.DueDate,
-                    p.Status
-                })
-                .ToList();
+                    foreach (var p in phieuQuaHan)
+                    {
+                        p.Status = "Quá hạn";
+                    }
+                    db.SaveChanges();
+                }
 
-            dgvPhieuMuon.AutoGenerateColumns = false;
-            dgvPhieuMuon.DataSource = dsPhieu;
-            lblTrangThai.Text = $"Tổng {dsPhieu.Count} phiếu";
+                // 2. Lọc theo từ khóa và trạng thái bằng LINQ
+                string tuKhoa = txtTuKhoa.Text.Trim().ToLower();
+                string trangThai = "Mọi trạng thái";
+                if (cboTrangThai.SelectedItem != null)
+                {
+                    trangThai = cboTrangThai.SelectedItem.ToString()!;
+                }
+
+                var query = db.BorrowRecords
+                    .Include(p => p.Reader)
+                    .Include(p => p.User)
+                    .AsQueryable();
+
+                if (trangThai != "Mọi trạng thái")
+                {
+                    query = query.Where(p => p.Status == trangThai);
+                }
+
+                if (!string.IsNullOrEmpty(tuKhoa))
+                {
+                    query = query.Where(p =>
+                        p.BorrowCode.ToLower().Contains(tuKhoa) ||
+                        (p.Reader != null && p.Reader.FullName.ToLower().Contains(tuKhoa)) ||
+                        (p.Reader != null && p.Reader.ReaderCode.ToLower().Contains(tuKhoa)));
+                }
+
+                var dsPhieu = query
+                    .OrderByDescending(p => p.BorrowID)
+                    .Select(p => new
+                    {
+                        p.BorrowCode,
+                        ReaderName = p.Reader != null ? p.Reader.FullName : "",
+                        StaffName = p.User != null ? p.User.FullName : "",
+                        p.BorrowDate,
+                        p.DueDate,
+                        p.Status
+                    })
+                    .ToList();
+
+                dgvPhieuMuon.AutoGenerateColumns = false;
+                dgvPhieuMuon.DataSource = dsPhieu;
+                lblTrangThai.Text = $"Tổng {dsPhieu.Count} phiếu";
+            }
 
             HienChiTietPhieuDangChon();
         }
@@ -84,40 +121,56 @@ public partial class ucDanhSachPhieu : UserControl
 
     private void HienChiTietPhieuDangChon()
     {
-        string? borrowCode = dgvPhieuMuon.CurrentRow?.Cells[colMaPhieu.Name].Value?.ToString();
-        if (string.IsNullOrEmpty(borrowCode))
+        if (dgvPhieuMuon.CurrentRow == null)
         {
             dgvChiTiet.DataSource = null;
             lblChiTiet.Text = "Chi tiết phiếu";
             return;
         }
 
+        var giaTri = dgvPhieuMuon.CurrentRow.Cells[colMaPhieu.Name].Value;
+        if (giaTri == null)
+        {
+            dgvChiTiet.DataSource = null;
+            lblChiTiet.Text = "Chi tiết phiếu";
+            return;
+        }
+
+        string borrowCode = giaTri.ToString()!;
+
         try
         {
-            using var db = DBConnect.CreateContext();
+            using (var db = DBConnect.CreateContext())
+            {
+                var dsChiTiet = db.BorrowDetails
+                    .Include(d => d.BorrowRecord)
+                    .Include(d => d.Book)
+                    .Include(d => d.Fines)
+                    .Where(d => d.BorrowRecord != null && d.BorrowRecord.BorrowCode == borrowCode)
+                    .ToList()
+                    .Select(d => new
+                    {
+                        Title = d.Book != null ? d.Book.Title : "",
+                        d.Quantity,
+                        d.ReturnedQuantity,
+                        d.ReturnDate,
+                        PhiPhat = d.Fines.Sum(f => f.Amount)
+                    })
+                    .ToList();
 
-            var dsChiTiet = db.BorrowDetails
-                .Include(d => d.BorrowRecord)
-                .Include(d => d.Book)
-                .Include(d => d.Fines)
-                .Where(d => d.BorrowRecord != null && d.BorrowRecord.BorrowCode == borrowCode)
-                .Select(d => new
+                decimal tongPhat = dsChiTiet.Sum(x => x.PhiPhat);
+                if (tongPhat > 0)
                 {
-                    Title = d.Book != null ? d.Book.Title : "",
-                    d.Quantity,
-                    d.ReturnedQuantity,
-                    d.ReturnDate,
-                    PhiPhat = d.Fines.Sum(f => (decimal?)f.Amount) ?? 0m
-                })
-                .ToList();
+                    lblChiTiet.Text = $"Chi tiết phiếu {borrowCode} · Tổng phạt: {tongPhat:#,##0} đ";
+                }
+                else
+                {
+                    lblChiTiet.Text = $"Chi tiết phiếu {borrowCode}";
+                }
 
-            decimal tongPhat = dsChiTiet.Sum(x => x.PhiPhat);
-            lblChiTiet.Text = tongPhat > 0
-                ? $"Chi tiết phiếu {borrowCode} · Tổng phạt: {tongPhat:#,##0} đ"
-                : $"Chi tiết phiếu {borrowCode}";
-
-            dgvChiTiet.AutoGenerateColumns = false;
-            dgvChiTiet.DataSource = dsChiTiet;
+                dgvChiTiet.AutoGenerateColumns = false;
+                dgvChiTiet.DataSource = dsChiTiet;
+            }
         }
         catch
         {

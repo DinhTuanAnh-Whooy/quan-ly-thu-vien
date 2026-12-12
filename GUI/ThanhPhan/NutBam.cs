@@ -4,6 +4,9 @@ namespace QuanLyThuVien.GUI.ThanhPhan;
 
 public enum KieuNut
 {
+    Chinh,
+    Phu,
+    Xoa
 }
 
 public class NutBam : Button

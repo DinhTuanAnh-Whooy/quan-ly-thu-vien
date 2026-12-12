@@ -9,14 +9,14 @@ public partial class ucTraSach : UserControl
     private const decimal PhiPhatMoiNgay = 2000m;
 
     private BorrowRecord? _phieuHienTai;
-    private List<DongTraSach> _dsDongTra = new();
+    private List<DongTraSach> _dsDongTra = new List<DongTraSach>();
 
     private class DongTraSach
     {
         public int BorrowDetailID { get; set; }
         public int BookID { get; set; }
         public bool ChonTra { get; set; }
-        public string Title { get; set; } = string.Empty;
+        public string Title { get; set; } = "";
         public int Quantity { get; set; }
         public int ReturnedQuantity { get; set; }
         public int SoLuongTra { get; set; }
@@ -29,77 +29,104 @@ public partial class ucTraSach : UserControl
 
         dtpNgayTra.Value = DateTime.Today;
 
-        Load += (_, _) => { if (!DesignMode) showData(); };
-        btnTimPhieu.Click += (_, _) => showData();
+        Load += ucTraSach_Load;
+        btnTimPhieu.Click += btnTimPhieu_Click;
         txtTuKhoa.KeyDown += txtTuKhoa_KeyDown;
         dgvPhieuChuaTra.SelectionChanged += dgvPhieuChuaTra_SelectionChanged;
         btnTraSach.Click += btnTraSach_Click;
         btnLamMoi.Click += btnLamMoi_Click;
-        dtpNgayTra.ValueChanged += (_, _) => CapNhatSoNgayTreVaTienPhat();
+        dtpNgayTra.ValueChanged += dtpNgayTra_ValueChanged;
 
         dgvSachTra.CurrentCellDirtyStateChanged += dgvSachTra_CurrentCellDirtyStateChanged;
-        dgvSachTra.CellValueChanged += (_, _) => TinhTongVaTienPhat();
+        dgvSachTra.CellValueChanged += dgvSachTra_CellValueChanged;
         dgvSachTra.DataError += dgvSachTra_DataError;
     }
 
+    private void ucTraSach_Load(object? sender, EventArgs e)
+    {
+        if (!DesignMode)
+        {
+            showData();
+        }
+    }
+
+    private void btnTimPhieu_Click(object? sender, EventArgs e)
+    {
+        showData();
+    }
+
+    private void dtpNgayTra_ValueChanged(object? sender, EventArgs e)
+    {
+        CapNhatSoNgayTreVaTienPhat();
+    }
+
+    private void dgvSachTra_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
+    {
+        TinhTongVaTienPhat();
+    }
+
+    /// <summary>
+    /// Nạp danh sách các phiếu chưa trả (Đang mượn / Quá hạn), có lọc theo từ khóa tìm kiếm.
+    /// </summary>
     public void showData()
     {
         try
         {
-            using var db = DBConnect.CreateContext();
-
-            // 1. Tự cập nhật phiếu "Đang mượn" đã quá hạn sang "Quá hạn"
-            var phieuQuaHan = db.BorrowRecords
-                .Where(p => p.Status == "Đang mượn" && p.DueDate < DateTime.Today)
-                .ToList();
-
-            if (phieuQuaHan.Count > 0)
+            using (var db = DBConnect.CreateContext())
             {
-                foreach (var p in phieuQuaHan)
-                    p.Status = "Quá hạn";
+                // 1. Tự động chuyển phiếu "Đang mượn" đã quá hạn sang "Quá hạn"
+                var phieuQuaHan = db.BorrowRecords
+                    .Where(p => p.Status == "Đang mượn" && p.DueDate < DateTime.Today)
+                    .ToList();
 
-                db.SaveChanges();
-            }
-
-            // 2. Lấy danh sách phiếu chưa trả và lọc theo từ khóa (BorrowCode / tên / mã thẻ)
-            string tuKhoa = txtTuKhoa.Text.Trim().ToLower();
-
-            var query = db.BorrowRecords
-                .Include(p => p.Reader)
-                .Where(p => p.Status == "Đang mượn" || p.Status == "Quá hạn")
-                .AsQueryable();
-
-            if (!string.IsNullOrEmpty(tuKhoa))
-            {
-                query = query.Where(p =>
-                    p.BorrowCode.ToLower().Contains(tuKhoa) ||
-                    (p.Reader != null && p.Reader.FullName.ToLower().Contains(tuKhoa)) ||
-                    (p.Reader != null && p.Reader.ReaderCode.ToLower().Contains(tuKhoa)));
-            }
-
-            var dsPhieu = query
-                .OrderBy(p => p.DueDate)
-                .Select(p => new
+                if (phieuQuaHan.Count > 0)
                 {
-                    p.BorrowCode,
-                    ReaderName = p.Reader != null ? p.Reader.FullName : "",
-                    p.BorrowDate,
-                    p.DueDate,
-                    p.Status
-                })
-                .ToList();
+                    foreach (var p in phieuQuaHan)
+                    {
+                        p.Status = "Quá hạn";
+                    }
+                    db.SaveChanges();
+                }
 
-            dgvPhieuChuaTra.AutoGenerateColumns = false;
-            dgvPhieuChuaTra.DataSource = dsPhieu;
-            lblPhieuChuaTra.Text = $"Danh sách phiếu chưa trả ({dsPhieu.Count})";
+                // 2. Lấy danh sách phiếu chưa trả và lọc theo từ khóa
+                string tuKhoa = txtTuKhoa.Text.Trim().ToLower();
 
-            if (dsPhieu.Count == 0)
-            {
-                XoaHienThiChiTiet("Không có phiếu nào phù hợp.");
-                return;
+                var query = db.BorrowRecords
+                    .Include(p => p.Reader)
+                    .Where(p => p.Status == "Đang mượn" || p.Status == "Quá hạn");
+
+                if (!string.IsNullOrEmpty(tuKhoa))
+                {
+                    query = query.Where(p =>
+                        p.BorrowCode.ToLower().Contains(tuKhoa) ||
+                        (p.Reader != null && p.Reader.FullName.ToLower().Contains(tuKhoa)) ||
+                        (p.Reader != null && p.Reader.ReaderCode.ToLower().Contains(tuKhoa)));
+                }
+
+                var dsPhieu = query
+                    .OrderBy(p => p.DueDate)
+                    .Select(p => new
+                    {
+                        p.BorrowCode,
+                        ReaderName = p.Reader != null ? p.Reader.FullName : "",
+                        p.BorrowDate,
+                        p.DueDate,
+                        p.Status
+                    })
+                    .ToList();
+
+                dgvPhieuChuaTra.AutoGenerateColumns = false;
+                dgvPhieuChuaTra.DataSource = dsPhieu;
+                lblPhieuChuaTra.Text = $"Danh sách phiếu chưa trả ({dsPhieu.Count})";
+
+                if (dsPhieu.Count == 0)
+                {
+                    XoaHienThiChiTiet("Không có phiếu nào phù hợp.");
+                    return;
+                }
+
+                TaiPhieuTheoMa(dsPhieu[0].BorrowCode);
             }
-
-            TaiPhieuTheoMa(dsPhieu[0].BorrowCode);
         }
         catch (Exception ex)
         {
@@ -110,57 +137,97 @@ public partial class ucTraSach : UserControl
 
     private void dgvPhieuChuaTra_SelectionChanged(object? sender, EventArgs e)
     {
-        string? borrowCode = dgvPhieuChuaTra.CurrentRow?.Cells[colMaPhieu.Name].Value?.ToString();
-        if (!string.IsNullOrEmpty(borrowCode) && _phieuHienTai?.BorrowCode != borrowCode)
+        if (dgvPhieuChuaTra.CurrentRow == null)
+        {
+            return;
+        }
+
+        var giaTri = dgvPhieuChuaTra.CurrentRow.Cells[colMaPhieu.Name].Value;
+        if (giaTri == null)
+        {
+            return;
+        }
+
+        string borrowCode = giaTri.ToString()!;
+        if (_phieuHienTai == null || _phieuHienTai.BorrowCode != borrowCode)
+        {
             TaiPhieuTheoMa(borrowCode);
+        }
+    }
+
+    private int TinhSoNgayTre(DateTime hanTra)
+    {
+        int soNgay = (dtpNgayTra.Value.Date - hanTra.Date).Days;
+        if (soNgay < 0)
+        {
+            return 0;
+        }
+        return soNgay;
     }
 
     private void TaiPhieuTheoMa(string borrowCode)
     {
         try
         {
-            using var db = DBConnect.CreateContext();
-
-            var phieu = db.BorrowRecords
-                .Include(p => p.Reader)
-                .Include(p => p.BorrowDetails)
-                    .ThenInclude(d => d.Book)
-                .FirstOrDefault(p => p.BorrowCode == borrowCode);
-
-            if (phieu == null)
+            using (var db = DBConnect.CreateContext())
             {
-                XoaHienThiChiTiet($"Không tìm thấy phiếu {borrowCode}.");
-                return;
-            }
+                var phieu = db.BorrowRecords
+                    .Include(p => p.Reader)
+                    .Include(p => p.BorrowDetails)
+                        .ThenInclude(d => d.Book)
+                    .FirstOrDefault(p => p.BorrowCode == borrowCode);
 
-            _phieuHienTai = phieu;
-            lblThongTinPhieu.Text =
-                $"Đang chọn: {phieu.BorrowCode} · {phieu.Reader?.FullName} · Hạn trả {phieu.DueDate:dd/MM/yyyy}";
-            lblSachTrongPhieu.Text = $"Chi tiết sách chưa trả — Phiếu {phieu.BorrowCode}";
-
-            int soNgayTre = Math.Max(0, (dtpNgayTra.Value.Date - phieu.DueDate.Date).Days);
-
-            _dsDongTra = phieu.BorrowDetails
-                .Where(d => d.Quantity > d.ReturnedQuantity)
-                .Select(d => new DongTraSach
+                if (phieu == null)
                 {
-                    BorrowDetailID = d.BorrowDetailID,
-                    BookID = d.BookID,
-                    ChonTra = true,
-                    Title = d.Book != null ? d.Book.Title : "",
-                    Quantity = d.Quantity,
-                    ReturnedQuantity = d.ReturnedQuantity,
-                    SoLuongTra = d.Quantity - d.ReturnedQuantity,
-                    SoNgayTre = soNgayTre
-                })
-                .ToList();
+                    XoaHienThiChiTiet($"Không tìm thấy phiếu {borrowCode}.");
+                    return;
+                }
 
-            dgvSachTra.AutoGenerateColumns = false;
-            dgvSachTra.DataSource = null;
-            dgvSachTra.DataSource = _dsDongTra;
-            btnTraSach.Enabled = _dsDongTra.Count > 0;
+                _phieuHienTai = phieu;
 
-            TinhTongVaTienPhat();
+                string tenDocGia = "";
+                if (phieu.Reader != null)
+                {
+                    tenDocGia = phieu.Reader.FullName;
+                }
+
+                lblThongTinPhieu.Text = $"Đang chọn: {phieu.BorrowCode} · {tenDocGia} · Hạn trả {phieu.DueDate:dd/MM/yyyy}";
+                lblSachTrongPhieu.Text = $"Chi tiết sách chưa trả — Phiếu {phieu.BorrowCode}";
+
+                int soNgayTre = TinhSoNgayTre(phieu.DueDate);
+
+                _dsDongTra = new List<DongTraSach>();
+                foreach (var d in phieu.BorrowDetails)
+                {
+                    if (d.Quantity > d.ReturnedQuantity)
+                    {
+                        string tenSach = "";
+                        if (d.Book != null)
+                        {
+                            tenSach = d.Book.Title;
+                        }
+
+                        _dsDongTra.Add(new DongTraSach
+                        {
+                            BorrowDetailID = d.BorrowDetailID,
+                            BookID = d.BookID,
+                            ChonTra = true,
+                            Title = tenSach,
+                            Quantity = d.Quantity,
+                            ReturnedQuantity = d.ReturnedQuantity,
+                            SoLuongTra = d.Quantity - d.ReturnedQuantity,
+                            SoNgayTre = soNgayTre
+                        });
+                    }
+                }
+
+                dgvSachTra.AutoGenerateColumns = false;
+                dgvSachTra.DataSource = null;
+                dgvSachTra.DataSource = _dsDongTra;
+                btnTraSach.Enabled = _dsDongTra.Count > 0;
+
+                TinhTongVaTienPhat();
+            }
         }
         catch (Exception ex)
         {
@@ -185,11 +252,15 @@ public partial class ucTraSach : UserControl
     private void CapNhatSoNgayTreVaTienPhat()
     {
         if (_phieuHienTai == null)
+        {
             return;
+        }
 
-        int soNgayTre = Math.Max(0, (dtpNgayTra.Value.Date - _phieuHienTai.DueDate.Date).Days);
+        int soNgayTre = TinhSoNgayTre(_phieuHienTai.DueDate);
         foreach (var dong in _dsDongTra)
+        {
             dong.SoNgayTre = soNgayTre;
+        }
 
         dgvSachTra.Refresh();
         TinhTongVaTienPhat();
@@ -212,20 +283,31 @@ public partial class ucTraSach : UserControl
         foreach (var dong in _dsDongTra)
         {
             if (!dong.ChonTra)
+            {
                 continue;
+            }
 
             int toiDa = dong.Quantity - dong.ReturnedQuantity;
-            int sl = Math.Clamp(dong.SoLuongTra, 0, toiDa);
-            tongTra += sl;
-            tongPhat += sl * dong.SoNgayTre * PhiPhatMoiNgay;
+            int sl = dong.SoLuongTra;
+            if (sl < 0) sl = 0;
+            if (sl > toiDa) sl = toiDa;
+
+            tongTra = tongTra + sl;
+            tongPhat = tongPhat + (sl * dong.SoNgayTre * PhiPhatMoiNgay);
         }
 
         txtSoCuonTra.Text = tongTra.ToString();
         txtTongPhiPhat.Text = $"{tongPhat:#,##0} đ";
 
-        int soNgayTre = Math.Max(0, (dtpNgayTra.Value.Date - _phieuHienTai.DueDate.Date).Days);
-        string canhBao = soNgayTre > 0 ? $" · Quá hạn {soNgayTre} ngày" : " · Đúng hạn";
-        lblTrangThai.Text = $"Phiếu {_phieuHienTai.BorrowCode} · Đã chọn {tongTra} / {tongConNo} cuốn chưa trả{canhBao}";
+        int soNgayTre = TinhSoNgayTre(_phieuHienTai.DueDate);
+        if (soNgayTre > 0)
+        {
+            lblTrangThai.Text = $"Phiếu {_phieuHienTai.BorrowCode} · Đã chọn {tongTra} / {tongConNo} cuốn · Quá hạn {soNgayTre} ngày";
+        }
+        else
+        {
+            lblTrangThai.Text = $"Phiếu {_phieuHienTai.BorrowCode} · Đã chọn {tongTra} / {tongConNo} cuốn · Đúng hạn";
+        }
     }
 
     private void txtTuKhoa_KeyDown(object? sender, KeyEventArgs e)
@@ -240,7 +322,9 @@ public partial class ucTraSach : UserControl
     private void dgvSachTra_CurrentCellDirtyStateChanged(object? sender, EventArgs e)
     {
         if (dgvSachTra.IsCurrentCellDirty)
+        {
             dgvSachTra.CommitEdit(DataGridViewDataErrorContexts.Commit);
+        }
     }
 
     private void dgvSachTra_DataError(object? sender, DataGridViewDataErrorEventArgs e)
@@ -274,87 +358,102 @@ public partial class ucTraSach : UserControl
             int conNo = dong.Quantity - dong.ReturnedQuantity;
             if (dong.SoLuongTra <= 0 || dong.SoLuongTra > conNo)
             {
-                MessageBox.Show(
-                    $"Số lượng trả của \"{dong.Title}\" phải từ 1 đến {conNo}.",
+                MessageBox.Show($"Số lượng trả của \"{dong.Title}\" phải từ 1 đến {conNo}.",
                     "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
         }
 
         int tongCuonTra = cacDongDuocChon.Sum(d => d.SoLuongTra);
-        int soNgayTre = Math.Max(0, (dtpNgayTra.Value.Date - _phieuHienTai.DueDate.Date).Days);
+        int soNgayTre = TinhSoNgayTre(_phieuHienTai.DueDate);
         decimal tongPhiPhat = tongCuonTra * soNgayTre * PhiPhatMoiNgay;
 
         string noiDungXacNhan = $"Xác nhận trả {tongCuonTra} cuốn cho phiếu {_phieuHienTai.BorrowCode}?";
         if (tongPhiPhat > 0)
-            noiDungXacNhan += $"\nTiền phạt phát sinh: {tongPhiPhat:#,##0} đ ({soNgayTre} ngày trễ).";
+        {
+            noiDungXacNhan = noiDungXacNhan + $"\nTiền phạt phát sinh: {tongPhiPhat:#,##0} đ ({soNgayTre} ngày trễ).";
+        }
 
         if (MessageBox.Show(noiDungXacNhan, "Xác nhận trả sách",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        {
             return;
+        }
 
         try
         {
-            using var db = DBConnect.CreateContext();
-            using var tran = db.Database.BeginTransaction();
+            bool daTraHet = false;
+            string maPhieu = _phieuHienTai.BorrowCode;
 
-            var phieuDb = db.BorrowRecords
-                .Include(p => p.BorrowDetails)
-                .FirstOrDefault(p => p.BorrowID == _phieuHienTai.BorrowID);
-
-            if (phieuDb == null)
+            using (var db = DBConnect.CreateContext())
             {
-                MessageBox.Show("Phiếu mượn không còn tồn tại.", "Lỗi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+                var phieuDb = db.BorrowRecords
+                    .Include(p => p.BorrowDetails)
+                    .FirstOrDefault(p => p.BorrowID == _phieuHienTai.BorrowID);
 
-            string lyDo = string.IsNullOrWhiteSpace(txtLyDoPhat.Text)
-                ? $"Trả sách muộn {soNgayTre} ngày"
-                : txtLyDoPhat.Text.Trim();
-
-            // 1. Cập nhật ReturnedQuantity, ReturnDate, cộng lại kho và lưu Fines theo từng BorrowDetailID
-            foreach (var dong in cacDongDuocChon)
-            {
-                var chiTiet = phieuDb.BorrowDetails.First(d => d.BorrowDetailID == dong.BorrowDetailID);
-                chiTiet.ReturnedQuantity += dong.SoLuongTra;
-                chiTiet.ReturnDate = dtpNgayTra.Value.Date;
-
-                var sach = db.Books.First(b => b.BookID == dong.BookID);
-                sach.AvailableQuantity = Math.Min(sach.Quantity, sach.AvailableQuantity + dong.SoLuongTra);
-
-                decimal phiPhatDong = dong.SoLuongTra * soNgayTre * PhiPhatMoiNgay;
-                if (phiPhatDong > 0)
+                if (phieuDb == null)
                 {
-                    db.Fines.Add(new Fine
-                    {
-                        BorrowDetailID = chiTiet.BorrowDetailID,
-                        Amount = phiPhatDong,
-                        Reason = lyDo,
-                        FineDate = dtpNgayTra.Value.Date,
-                        IsPaid = chkDaThanhToan.Checked
-                    });
+                    MessageBox.Show("Phiếu mượn không còn tồn tại.", "Lỗi",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
+
+                string lyDo = txtLyDoPhat.Text.Trim();
+                if (string.IsNullOrWhiteSpace(lyDo))
+                {
+                    lyDo = $"Trả sách muộn {soNgayTre} ngày";
+                }
+
+                // 1. Cập nhật số lượng đã trả, ngày trả, cộng lại kho và lưu tiền phạt (nếu có)
+                foreach (var dong in cacDongDuocChon)
+                {
+                    var chiTiet = phieuDb.BorrowDetails.First(d => d.BorrowDetailID == dong.BorrowDetailID);
+                    chiTiet.ReturnedQuantity = chiTiet.ReturnedQuantity + dong.SoLuongTra;
+                    chiTiet.ReturnDate = dtpNgayTra.Value.Date;
+
+                    var sach = db.Books.First(b => b.BookID == dong.BookID);
+                    sach.AvailableQuantity = sach.AvailableQuantity + dong.SoLuongTra;
+                    if (sach.AvailableQuantity > sach.Quantity)
+                    {
+                        sach.AvailableQuantity = sach.Quantity;
+                    }
+
+                    decimal phiPhatDong = dong.SoLuongTra * soNgayTre * PhiPhatMoiNgay;
+                    if (phiPhatDong > 0)
+                    {
+                        db.Fines.Add(new Fine
+                        {
+                            BorrowDetailID = chiTiet.BorrowDetailID,
+                            Amount = phiPhatDong,
+                            Reason = lyDo,
+                            FineDate = dtpNgayTra.Value.Date,
+                            IsPaid = chkDaThanhToan.Checked
+                        });
+                    }
+                }
+
+                // 2. Nếu tất cả sách trong phiếu đã trả đủ -> đổi trạng thái thành "Đã trả"
+                daTraHet = phieuDb.BorrowDetails.All(d => d.ReturnedQuantity >= d.Quantity);
+                if (daTraHet)
+                {
+                    phieuDb.Status = "Đã trả";
+                }
+
+                db.SaveChanges(); // EF Core tự lưu toàn bộ trong 1 giao dịch duy nhất
             }
 
-            // 2. Nếu tất cả sách trong phiếu đã trả đủ -> đổi trạng thái thành "Đã trả"
-            bool daTraHet = phieuDb.BorrowDetails.All(d => d.ReturnedQuantity >= d.Quantity);
             if (daTraHet)
-                phieuDb.Status = "Đã trả";
-
-            db.SaveChanges();
-            tran.Commit();
-
-            MessageBox.Show(
-                daTraHet
-                    ? $"Đã trả xong toàn bộ sách của phiếu {phieuDb.BorrowCode}!"
-                    : $"Đã ghi nhận trả {tongCuonTra} cuốn cho phiếu {phieuDb.BorrowCode}.",
-                "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            if (daTraHet)
+            {
+                MessageBox.Show($"Đã trả xong toàn bộ sách của phiếu {maPhieu}!", "Thành công",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 showData();
+            }
             else
-                TaiPhieuTheoMa(phieuDb.BorrowCode);
+            {
+                MessageBox.Show($"Đã ghi nhận trả {tongCuonTra} cuốn cho phiếu {maPhieu}.", "Thành công",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                TaiPhieuTheoMa(maPhieu);
+            }
         }
         catch (Exception ex)
         {
