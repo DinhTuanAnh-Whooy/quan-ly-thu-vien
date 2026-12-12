@@ -237,7 +237,7 @@ public partial class ucThongKe : UserControl
             .Where(r =>
                 r.BorrowDate >= ngay.TuNgay &&
                 r.BorrowDate < ngay.DenNgay &&
-                r.Status != "Đã trả")
+                r.Status != "Đã hủy")
             .GroupBy(r => r.Reader != null
                 ? r.Reader.FullName
                 : "(Không rõ)")
