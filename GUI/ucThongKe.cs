@@ -36,8 +36,7 @@ public partial class ucThongKe : UserControl
         cboLoaiThongKe.SelectedIndex = 0;
 
         btnThongKe.Click += btnThongKe_Click;
-        btnThangNay.Click += btnThangNay_Click;
-        btnQuyNay.Click += btnQuyNay_Click;
+
 
 
         dtpTuNgay.Value = new DateTime(
@@ -130,37 +129,6 @@ public partial class ucThongKe : UserControl
         ThucHienThongKe();
     }
 
-    private void btnThangNay_Click(object sender, EventArgs e)
-    {
-        DateTime homNay = DateTime.Today;
-
-        dtpTuNgay.Value = new DateTime(
-            homNay.Year,
-            homNay.Month,
-            1);
-
-        dtpDenNgay.Value = homNay;
-
-        ThucHienThongKe();
-
-    }
-
-    private void btnQuyNay_Click(object sender, EventArgs e)
-    {
-        DateTime homNay = DateTime.Today;
-
-        int thangBatDau = ((homNay.Month - 1) / 3) * 3 + 1;
-
-        dtpTuNgay.Value = new DateTime(
-            homNay.Year,
-            thangBatDau,
-            1);
-
-        dtpDenNgay.Value = homNay;
-
-        ThucHienThongKe();
-
-    }
     // 1. SÁCH ĐƯỢC MƯỢN NHIỀU NHẤT
     private void ThongKeSachMuonNhieuNhat(
         QuanLyThuVien.DAL.ThuVienDbContext db,
@@ -237,7 +205,7 @@ public partial class ucThongKe : UserControl
             .Where(r =>
                 r.BorrowDate >= ngay.TuNgay &&
                 r.BorrowDate < ngay.DenNgay &&
-                r.Status != "Đã trả")
+                r.Status != "Đã hủy")
             .GroupBy(r => r.Reader != null
                 ? r.Reader.FullName
                 : "(Không rõ)")
