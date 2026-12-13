@@ -12,7 +12,6 @@ public partial class ucSach : UserControl
     public ucSach()
     {
         InitializeComponent();
-        // Cho phép nhập giá trị để kiểm tra
         numSoLuong.Minimum = -1;
         numSoLuong.Maximum = 10000;
         numNamXB.Minimum = -1;
@@ -90,7 +89,6 @@ public partial class ucSach : UserControl
     {
         int namHienTai = DateTime.Now.Year;
 
-        // Kiểm tra số lượng nhỏ hơn 0
         if (numSoLuong.Value < 0)
         {
             MessageBox.Show(
@@ -103,7 +101,6 @@ public partial class ucSach : UserControl
             return false;
         }
 
-        // Kiểm tra số lượng lớn hơn 10.000
         if (numSoLuong.Value > 10000)
         {
             MessageBox.Show(
@@ -116,7 +113,6 @@ public partial class ucSach : UserControl
             return false;
         }
 
-        // Kiểm tra năm xuất bản nhỏ hơn 0
         if (numNamXB.Value < 0)
         {
             MessageBox.Show(
@@ -129,7 +125,6 @@ public partial class ucSach : UserControl
             return false;
         }
 
-        // Kiểm tra năm xuất bản lớn hơn năm hiện tại
         if (numNamXB.Value > namHienTai)
         {
             MessageBox.Show(
@@ -182,7 +177,6 @@ public partial class ucSach : UserControl
 
     private void btnThem_Click(object sender, EventArgs e)
     {
-        // Kiểm tra tên sách
         if (string.IsNullOrWhiteSpace(txtTenSach.Text))
         {
             MessageBox.Show("Vui lòng nhập tên sách!");
@@ -190,7 +184,6 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra tác giả
         if (string.IsNullOrWhiteSpace(txtTacGia.Text))
         {
             MessageBox.Show("Vui lòng nhập tên tác giả!");
@@ -198,7 +191,7 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra thể loại
+        
         if (cboTheLoai.SelectedValue == null)
         {
             MessageBox.Show("Vui lòng chọn thể loại!");
@@ -206,7 +199,6 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra năm xuất bản và số lượng
         if (!KiemTraNamVaSoLuong())
         {
             return;
@@ -245,16 +237,13 @@ public partial class ucSach : UserControl
 
             db.SaveChanges();
 
-            // Xác nhận giao dịch
             transaction.Commit();
-
             MessageBox.Show(
                 $"Thêm sách thành công!\nMã sách: {sach.BookCode}",
                 "Thông báo",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
 
-            // Cập nhật danh sách
             showData();
 
             lblTrangThai.Text = "Thêm sách thành công!";
@@ -270,14 +259,12 @@ public partial class ucSach : UserControl
     }
     private void btnSua_Click(object sender, EventArgs e)
     {
-        // Kiểm tra đã chọn sách chưa
         if (string.IsNullOrWhiteSpace(txtMaSach.Text))
         {
             MessageBox.Show("Vui lòng chọn sách cần sửa!");
             return;
         }
 
-        // Kiểm tra tên sách và tác giả
         if (string.IsNullOrWhiteSpace(txtTenSach.Text) ||
             string.IsNullOrWhiteSpace(txtTacGia.Text))
         {
@@ -286,7 +273,6 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra thể loại
         if (cboTheLoai.SelectedValue == null)
         {
             MessageBox.Show("Vui lòng chọn thể loại!");
@@ -294,7 +280,6 @@ public partial class ucSach : UserControl
             return;
         }
 
-        // Kiểm tra năm xuất bản và số lượng
         if (!KiemTraNamVaSoLuong())
         {
             return;
@@ -304,7 +289,6 @@ public partial class ucSach : UserControl
         {
             using var db = DBConnect.CreateContext();
 
-            // Tìm sách cần sửa theo mã sách
             var sach = db.Books.FirstOrDefault(
                 b => b.BookCode == txtMaSach.Text.Trim());
 
@@ -314,13 +298,10 @@ public partial class ucSach : UserControl
                 return;
             }
 
-            // Lấy số lượng mới
             int soLuongMoi = (int)numSoLuong.Value;
 
-            // Tính số sách đang được mượn
             int dangMuon = sach.Quantity - sach.AvailableQuantity;
 
-            // Không được giảm số lượng thấp hơn số sách đang mượn
             if (soLuongMoi < dangMuon)
             {
                 MessageBox.Show(
@@ -333,7 +314,6 @@ public partial class ucSach : UserControl
                 return;
             }
 
-            // Cập nhật thông tin sách
             sach.Title = txtTenSach.Text.Trim();
 
             sach.Author = txtTacGia.Text.Trim();
@@ -346,13 +326,10 @@ public partial class ucSach : UserControl
 
             sach.CategoryID = Convert.ToInt32(cboTheLoai.SelectedValue);
 
-            // Cập nhật tổng số lượng
             sach.Quantity = soLuongMoi;
 
-            // Số lượng còn lại = Tổng số lượng - Số đang mượn
             sach.AvailableQuantity = soLuongMoi - dangMuon;
 
-            // Lưu thay đổi
             db.SaveChanges();
 
             MessageBox.Show(
@@ -361,7 +338,6 @@ public partial class ucSach : UserControl
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
 
-            // Cập nhật danh sách
             showData();
 
             lblTrangThai.Text = "Sửa sách thành công.";
